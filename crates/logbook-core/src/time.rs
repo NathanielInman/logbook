@@ -1,5 +1,107 @@
-//! Local time without a date crate: libc's `localtime_r` and `mktime`, and
-//! the names the recorders give their files.
+//! Local time without a date crate: the C library's `localtime_r` and
+//! `mktime` (`_localtime64_s` and `_mktime64` on Windows), and the names the
+//! recorders give their files.
+
+/// The C library's broken-down time, the fields every platform shares.
+#[derive(Default)]
+struct Tm {
+    sec: i32,
+    min: i32,
+    hour: i32,
+    mday: i32,
+    mon: i32,
+    year: i32,
+    wday: i32,
+}
+
+#[cfg(unix)]
+fn localtime(secs: i64) -> Tm {
+    let secs = secs as libc::time_t;
+    // SAFETY: tm is plain data, and localtime_r writes only into it.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    unsafe {
+        libc::localtime_r(&secs, &mut tm);
+    }
+    Tm {
+        sec: tm.tm_sec,
+        min: tm.tm_min,
+        hour: tm.tm_hour,
+        mday: tm.tm_mday,
+        mon: tm.tm_mon,
+        year: tm.tm_year,
+        wday: tm.tm_wday,
+    }
+}
+
+#[cfg(unix)]
+fn mktime(t: &Tm) -> i64 {
+    // SAFETY: tm is plain data.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    tm.tm_year = t.year;
+    tm.tm_mon = t.mon;
+    tm.tm_mday = t.mday;
+    tm.tm_hour = t.hour;
+    tm.tm_min = t.min;
+    tm.tm_sec = t.sec;
+    tm.tm_isdst = -1;
+    unsafe { libc::mktime(&mut tm) as i64 }
+}
+
+/// The Windows C runtime's `struct tm`.
+#[cfg(windows)]
+#[repr(C)]
+#[derive(Default)]
+struct CTm {
+    tm_sec: i32,
+    tm_min: i32,
+    tm_hour: i32,
+    tm_mday: i32,
+    tm_mon: i32,
+    tm_year: i32,
+    tm_wday: i32,
+    tm_yday: i32,
+    tm_isdst: i32,
+}
+
+#[cfg(windows)]
+extern "C" {
+    fn _localtime64_s(tm: *mut CTm, t: *const i64) -> i32;
+    fn _mktime64(tm: *mut CTm) -> i64;
+}
+
+#[cfg(windows)]
+fn localtime(secs: i64) -> Tm {
+    let mut tm = CTm::default();
+    // SAFETY: both pointers are valid for the call.
+    unsafe {
+        _localtime64_s(&mut tm, &secs);
+    }
+    Tm {
+        sec: tm.tm_sec,
+        min: tm.tm_min,
+        hour: tm.tm_hour,
+        mday: tm.tm_mday,
+        mon: tm.tm_mon,
+        year: tm.tm_year,
+        wday: tm.tm_wday,
+    }
+}
+
+#[cfg(windows)]
+fn mktime(t: &Tm) -> i64 {
+    let mut tm = CTm {
+        tm_sec: t.sec,
+        tm_min: t.min,
+        tm_hour: t.hour,
+        tm_mday: t.mday,
+        tm_mon: t.mon,
+        tm_year: t.year,
+        tm_isdst: -1,
+        ..Default::default()
+    };
+    // SAFETY: tm is valid for the call.
+    unsafe { _mktime64(&mut tm) }
+}
 
 /// A broken-down local time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,32 +116,28 @@ pub struct Local {
 }
 
 pub fn local(t: f64) -> Local {
-    let secs = t.floor() as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe {
-        libc::localtime_r(&secs, &mut tm);
-    }
+    let tm = localtime(t.floor() as i64);
     Local {
-        year: tm.tm_year + 1900,
-        month: (tm.tm_mon + 1) as u32,
-        day: tm.tm_mday as u32,
-        hour: tm.tm_hour as u32,
-        min: tm.tm_min as u32,
-        sec: tm.tm_sec as u32,
+        year: tm.year + 1900,
+        month: (tm.mon + 1) as u32,
+        day: tm.mday as u32,
+        hour: tm.hour as u32,
+        min: tm.min as u32,
+        sec: tm.sec as u32,
     }
 }
 
 /// Unix seconds for a local time.
 pub fn unix(l: Local) -> f64 {
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    tm.tm_year = l.year - 1900;
-    tm.tm_mon = l.month as i32 - 1;
-    tm.tm_mday = l.day as i32;
-    tm.tm_hour = l.hour as i32;
-    tm.tm_min = l.min as i32;
-    tm.tm_sec = l.sec as i32;
-    tm.tm_isdst = -1;
-    unsafe { libc::mktime(&mut tm) as f64 }
+    mktime(&Tm {
+        year: l.year - 1900,
+        mon: l.month as i32 - 1,
+        mday: l.day as i32,
+        hour: l.hour as i32,
+        min: l.min as i32,
+        sec: l.sec as i32,
+        wday: 0,
+    }) as f64
 }
 
 /// A meeting folder: `2026-11-11_10-02-00`.
@@ -201,12 +299,7 @@ const MONTHS: [&str; 12] = [
 ];
 
 fn weekday(t: f64) -> &'static str {
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    let secs = t.floor() as libc::time_t;
-    unsafe {
-        libc::localtime_r(&secs, &mut tm);
-    }
-    DAYS[tm.tm_wday.clamp(0, 6) as usize]
+    DAYS[localtime(t.floor() as i64).wday.clamp(0, 6) as usize]
 }
 
 fn month(l: Local) -> &'static str {

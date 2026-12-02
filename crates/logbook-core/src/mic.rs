@@ -157,9 +157,81 @@ pub fn users(
     out
 }
 
+/// An app that holds a microphone, as Windows' privacy settings or macOS'
+/// Core Audio name it. Those platforms say who records, not through which
+/// stream, so each holder is one app.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Holder {
+    /// The program's file name without its folder or `.exe`, else the app's
+    /// name.
+    pub name: String,
+    pub app: String,
+    pub binary: String,
+    pub pid: Option<u32>,
+    /// The microphone, when the platform says.
+    pub source: String,
+}
+
+/// The apps holding a microphone on Windows and macOS, one entry per app.
+/// `ours` are Logbook's own pids: there the daemon records in process.
+pub fn holders(
+    list: &[Holder],
+    ours: &[u32],
+    ignored: impl Fn(&str, &str) -> bool,
+) -> Vec<MicUser> {
+    let mut out: Vec<MicUser> = vec![];
+    for h in list {
+        if ignored(&h.binary, &h.app) || ignored(&h.name, &h.name) {
+            continue;
+        }
+        let ours = h.pid.is_some_and(|p| ours.contains(&p));
+        let lower = format!("{} {}", h.binary, h.app).to_lowercase();
+        let user = MicUser {
+            name: h.name.clone(),
+            app: h.app.clone(),
+            binary: h.binary.clone(),
+            pid: h.pid,
+            source: h.source.clone(),
+            ours,
+            dictation: !ours && lower.contains("voxtype"),
+        };
+        if !out
+            .iter()
+            .any(|u| u.name == user.name && u.ours == user.ours)
+        {
+            out.push(user);
+        }
+    }
+    out.sort();
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn holders_become_users() {
+        let h = |name: &str, pid: Option<u32>| Holder {
+            name: name.into(),
+            binary: name.into(),
+            pid,
+            ..Default::default()
+        };
+        let list = [
+            h("zoom", Some(10)),
+            h("chrome", Some(20)),
+            h("chrome", Some(21)),
+            h("logbook", Some(30)),
+            h("obs", None),
+        ];
+        let users = holders(&list, &[30], |b, _| b == "obs");
+        let names: Vec<(&str, bool)> = users.iter().map(|u| (u.name.as_str(), u.ours)).collect();
+        assert_eq!(
+            names,
+            vec![("chrome", false), ("logbook", true), ("zoom", false)]
+        );
+    }
 
     fn graph() -> (BTreeMap<u32, Node>, Vec<Link>) {
         let mut nodes = BTreeMap::new();

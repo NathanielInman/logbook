@@ -24,10 +24,17 @@ pub fn parse(state: &str) -> Dictation {
 }
 
 /// Whether a process is alive.
+#[cfg(unix)]
 pub fn alive(pid: i32) -> bool {
     pid > 0
         && (unsafe { libc::kill(pid, 0) } == 0
             || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM))
+}
+
+/// voxtype runs only on Linux; elsewhere no pid file names it.
+#[cfg(not(unix))]
+pub fn alive(_pid: i32) -> bool {
+    false
 }
 
 /// voxtype's pid, when its pid file names a live process.
@@ -173,7 +180,9 @@ mod tests {
         assert_eq!(parse(""), Dictation::Stopped);
     }
 
+    /// voxtype's daemon runs only on Linux; elsewhere no pid counts as alive.
     #[test]
+    #[cfg(unix)]
     fn a_dead_daemon_is_stopped() {
         let d = std::env::temp_dir().join(format!("logbook-vox-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
