@@ -39,6 +39,13 @@ Usage:
 Config: ~/.config/logbook/config.toml
 ";
 
+/// How a transcript runs without Switchyard.
+const DIRECT: &str = if cfg!(windows) {
+    "at below normal priority"
+} else {
+    "under lowprio"
+};
+
 /// The drawer, dictation, screen capture and the Linux desktop's helpers
 /// (systemd, swaync, waybar, Hyprland) are Linux only for now.
 const LINUX: bool = cfg!(target_os = "linux");
@@ -732,7 +739,7 @@ fn doctor() -> Result<i32> {
         None => check(
             None,
             "switchyard",
-            "not running; transcripts run directly under lowprio",
+            &format!("not running; transcripts run directly {DIRECT}"),
         ),
     }
     let wrap = cfg
@@ -890,7 +897,7 @@ fn setup(systemd: bool) -> Result<i32> {
         }
     } else {
         println!(
-            "Switchyard is not set up ({} is missing); transcripts will run under lowprio",
+            "Switchyard is not set up ({} is missing); transcripts will run {DIRECT}",
             paths::tilde(dir.parent().unwrap_or(&dir))
         );
     }
