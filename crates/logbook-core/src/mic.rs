@@ -206,9 +206,104 @@ pub fn holders(
     out
 }
 
+/// A holder from one of Windows' microphone consent records
+/// (`...\CapabilityAccessManager\ConsentStore\microphone`). A desktop
+/// program's key is its path with `#` for each `\`
+/// (`C:#Program Files#Zoom#bin#Zoom.exe`, under `NonPackaged`); a Store
+/// app's is its package family (`Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe`).
+pub fn windows_holder(key: &str, packaged: bool) -> Holder {
+    if packaged {
+        // The family name ends in `_` and the publisher's hash.
+        let family = key.rsplit_once('_').map(|(f, _)| f).unwrap_or(key);
+        let name = family.rsplit('.').next().unwrap_or(family).to_string();
+        return Holder {
+            name,
+            app: family.to_string(),
+            ..Default::default()
+        };
+    }
+    let path = key.replace('#', "\\");
+    let file = path.rsplit('\\').next().unwrap_or(&path);
+    let binary = match file.len().checked_sub(4) {
+        Some(n) if file.is_char_boundary(n) && file[n..].eq_ignore_ascii_case(".exe") => &file[..n],
+        _ => file,
+    };
+    Holder {
+        name: binary.to_lowercase(),
+        app: path.clone(),
+        binary: binary.to_string(),
+        ..Default::default()
+    }
+}
+
+/// Whether a consent record says the app has the mic now: it started and
+/// has not stopped.
+pub fn windows_in_use(last_start: u64, last_stop: u64) -> bool {
+    last_start != 0 && last_stop == 0
+}
+
+/// A holder from a macOS process's executable path. Helpers inside an app
+/// (Chrome records in `Google Chrome Helper`) count as the outermost app.
+pub fn macos_holder(pid: u32, path: &str) -> Holder {
+    let binary = path.rsplit('/').next().unwrap_or(path).to_string();
+    let app = path
+        .split('/')
+        .find_map(|c| c.strip_suffix(".app"))
+        .unwrap_or(&binary)
+        .to_string();
+    Holder {
+        name: app.clone(),
+        app,
+        binary,
+        pid: Some(pid),
+        source: String::new(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_consent_keys() {
+        let z = windows_holder("C:#Program Files#Zoom#bin#Zoom.exe", false);
+        assert_eq!(
+            (z.name.as_str(), z.binary.as_str(), z.app.as_str()),
+            ("zoom", "Zoom", "C:\\Program Files\\Zoom\\bin\\Zoom.exe")
+        );
+        let c = windows_holder(
+            "C:#Program Files#Google#Chrome#Application#chrome.EXE",
+            false,
+        );
+        assert_eq!(c.name, "chrome");
+        let s = windows_holder("Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe", true);
+        assert_eq!(
+            (s.name.as_str(), s.app.as_str()),
+            ("WindowsSoundRecorder", "Microsoft.WindowsSoundRecorder")
+        );
+        assert!(windows_in_use(133_700_000_000_000_000, 0));
+        assert!(!windows_in_use(
+            133_700_000_000_000_000,
+            133_700_000_100_000_000
+        ));
+        assert!(!windows_in_use(0, 0));
+    }
+
+    #[test]
+    fn macos_paths() {
+        let h = macos_holder(
+            41,
+            "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/131/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper",
+        );
+        assert_eq!(
+            (h.name.as_str(), h.binary.as_str(), h.pid),
+            ("Google Chrome", "Google Chrome Helper", Some(41))
+        );
+        let h = macos_holder(42, "/Applications/zoom.us.app/Contents/MacOS/zoom.us");
+        assert_eq!(h.name, "zoom.us");
+        let h = macos_holder(43, "/opt/homebrew/bin/sox");
+        assert_eq!((h.name.as_str(), h.binary.as_str()), ("sox", "sox"));
+    }
 
     #[test]
     fn holders_become_users() {

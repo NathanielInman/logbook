@@ -1,6 +1,7 @@
 //! Everything Logbook knows that is not a process, PipeWire or drawing:
 //! where files live, the config, the model, the socket protocol, the
-//! recordings on disk, the transcript plan, and the parsers for WAV, MP4,
+//! recordings on disk, the transcript plan, the resampler the Windows and
+//! macOS recorders use, and the parsers for WAV, MP4,
 //! PipeWire's graph, voxtype's state and Switchyard's snapshot.
 
 pub mod config;
@@ -9,6 +10,7 @@ pub mod media;
 pub mod mic;
 pub mod model;
 pub mod paths;
+pub mod pcm;
 pub mod plan;
 pub mod protocol;
 pub mod text;
