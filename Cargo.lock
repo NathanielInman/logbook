@@ -705,6 +705,7 @@ dependencies = [
  "pipewire",
  "serde",
  "serde_json",
+ "windows-sys",
 ]
 
 [[package]]

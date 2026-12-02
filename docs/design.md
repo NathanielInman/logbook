@@ -78,7 +78,17 @@ Stopping a child sends the stop signal to the group, waits (3 seconds for
 pw-record, 10 for wf-recorder, which writes the MP4 index on exit), then
 SIGKILLs whatever is left in the group.
 
-On SIGTERM, SIGINT or SIGHUP the daemon stops its recorders, gives back do
+macOS has process groups but no parent-death signal, so there a child of a
+daemon that died is ended by the next daemon from `live.json`. Windows has
+neither: each child goes in a job object with
+`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, so stop ends the job and so does the
+daemon exiting however it exits (the kernel closes its handles). A windowless
+child has no signal to catch, so a stop there ends the job at once. A direct
+transcript's job runs at below normal priority, the Windows stand-in for
+`lowprio` and `nice`.
+
+On SIGTERM, SIGINT or SIGHUP (on Windows a console close, logoff or
+shutdown event) the daemon stops its recorders, gives back do
 not disturb, saves the transcript queue, removes `live.json` and the socket,
 and exits. A daemon killed with SIGKILL leaves `live.json` behind; its
 recorders still die from the parent-death signal. The next daemon reads
@@ -280,6 +290,14 @@ colors from waybar's `style.css` (`theme.from = "waybar"`), then the user's
 | `~/.local/state/logbook/{daemon,board,transcribe}.log` | Logs. |
 | `$XDG_DATA_HOME/voxtype/history/` | voxtype's dictation history: watched, never read or written. |
 
+macOS has no `$XDG_RUNTIME_DIR`; the runtime folder is then
+`$TMPDIR/logbook-<uid>`, which is per user and cleared at boot. Config and
+state keep the XDG layout there. On Windows the config is in
+`%APPDATA%\logbook`, the state in `%LOCALAPPDATA%\logbook\state` and the
+runtime folder in `%LOCALAPPDATA%\logbook\run`, where `logbook.port` takes
+the socket's place (see Protocol) and `daemon.lock` is held open with no
+sharing instead of `flock`ed.
+
 `LOGBOOK_RUNTIME_DIR`, `LOGBOOK_STATE_DIR`, `LOGBOOK_CONFIG_DIR` and
 `LOGBOOK_VOXTYPE_DIR` move them, for development. `XDG_DATA_HOME` moves
 voxtype's history and Logbook's watch on it together.
@@ -288,6 +306,13 @@ voxtype's history and Logbook's watch on it together.
 
 Newline-delimited JSON on the socket, one reply per request, except
 `subscribe`, which streams.
+
+Windows has no Unix socket a user alone can open, so there the daemon
+listens on a localhost TCP port and writes `<port> <token>` to
+`logbook.port`, a random token per daemon. A client's first line is
+`AUTH <token>`; the daemon drops a connection whose first line is anything
+else. Switchyard speaks the same way on Windows (`yard.port`), so Logbook
+reaches it the same way.
 
 ```json
 {"cmd":"start","what":"meeting"}

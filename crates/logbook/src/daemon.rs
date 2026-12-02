@@ -4,7 +4,8 @@
 //!
 //! Recorders are children in their own process groups (see `proc`), so a
 //! stop ends everything they started, and a daemon that dies takes them
-//! with it. What is recording lives in `$XDG_RUNTIME_DIR/logbook/live.json`,
+//! with it. On Windows and macOS the daemon records meetings itself (see
+//! `capture`). What is recording lives in `$XDG_RUNTIME_DIR/logbook/live.json`,
 //! which a reboot clears; a daemon that finds one from a crashed daemon ends
 //! its groups and finishes its meeting.
 //!
@@ -12,7 +13,8 @@
 //! something records, and Switchyard is asked how a transcript is doing
 //! only while one is out with it.
 
-use crate::proc::{self, Owned};
+use crate::capture::Recorder;
+use crate::proc::{self, Owned, Sig};
 use anyhow::{anyhow, Result};
 use logbook_core::config::Config;
 use logbook_core::model::{
@@ -39,7 +41,7 @@ const QUICK_DEATH: f64 = 3.0;
 
 struct MeetingRun {
     info: Meeting,
-    rec: Owned,
+    rec: Box<dyn Recorder>,
     chunk_started: f64,
     quick_deaths: u32,
 }
@@ -96,7 +98,7 @@ struct State {
     visible: bool,
     /// Our recorders' pids, for telling our streams from others'.
     our_pids: Vec<u32>,
-    graph: Option<crate::pw::Graph>,
+    graph: Option<crate::micwatch::Seen>,
 }
 
 pub struct Daemon {
@@ -139,8 +141,32 @@ fn config_mtime() -> Option<SystemTime> {
         .ok()
 }
 
+#[cfg(target_os = "linux")]
 fn notify(title: &str, body: &str, icon: &str) {
     proc::detach("notify-send", &["-a", "Logbook", "-i", icon, title, body]);
+}
+
+#[cfg(target_os = "macos")]
+fn notify(title: &str, body: &str, _icon: &str) {
+    let script = format!(
+        "display notification {} with title {}",
+        applescript(body),
+        applescript(&format!("Logbook: {title}"))
+    );
+    proc::detach("osascript", &["-e", &script]);
+}
+
+/// A string literal for AppleScript.
+#[cfg(target_os = "macos")]
+fn applescript(s: &str) -> String {
+    format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+/// Windows notifications need an installed app identity; until Logbook has
+/// one, `logbook status` and the log say what happened.
+#[cfg(windows)]
+fn notify(title: &str, body: &str, _icon: &str) {
+    eprintln!("logbook: {title}: {body}");
 }
 
 // ---------------------------------------------------------------- snapshot
@@ -198,7 +224,7 @@ fn refresh(st: &mut State) {
 fn write_live(st: &State) {
     let live = Live {
         meeting: st.meeting.as_ref().map(|m| m.info.dir.clone()),
-        meeting_pgid: st.meeting.as_ref().map(|m| m.rec.pid()),
+        meeting_pgid: st.meeting.as_ref().and_then(|m| m.rec.pid()),
         screen: st.screen.as_ref().map(|s| s.info.path.clone()),
         screen_pgid: st
             .screen
@@ -225,8 +251,8 @@ fn write_live(st: &State) {
 
 fn update_pids(st: &mut State) {
     let mut v = vec![];
-    if let Some(m) = &st.meeting {
-        v.push(m.rec.pid() as u32);
+    if let Some(p) = st.meeting.as_ref().and_then(|m| m.rec.pid()) {
+        v.push(p as u32);
     }
     if let Some(r) = st.screen.as_ref().and_then(|s| s.rec.as_ref()) {
         v.push(r.pid() as u32);
@@ -243,9 +269,7 @@ fn recompute_mic(st: &mut State) {
     };
     let cfg = &st.cfg;
     st.mic = if cfg.mic.watch {
-        logbook_core::mic::users(&g.nodes, &g.links, &g.client_pids, &st.our_pids, |b, a| {
-            cfg.ignored(b, a)
-        })
+        crate::micwatch::users(g, &st.our_pids, |b, a| cfg.ignored(b, a))
     } else {
         vec![]
     };
@@ -280,6 +304,9 @@ fn rescan(d: &Shared) {
     });
 }
 
+/// voxtype, the dictation backend, runs only on Linux.
+const VOXTYPE: bool = cfg!(target_os = "linux");
+
 /// How long `voxtype history list` may take; it reads a week of day files
 /// and gunzips older ones only as far as it needs.
 const HISTORY_WAIT: Duration = Duration::from_secs(10);
@@ -289,6 +316,9 @@ const HISTORY_WAIT: Duration = Duration::from_secs(10);
 /// never the day files. Without voxtype, or with one older than 1.3, the
 /// history is unknown.
 fn rescan_history(d: &Shared) {
+    if !VOXTYPE {
+        return;
+    }
     let d = d.clone();
     std::thread::spawn(move || {
         let _g = d.history_scan.lock().unwrap_or_else(|e| e.into_inner());
@@ -311,6 +341,11 @@ fn rescan_history(d: &Shared) {
 // ---------------------------------------------------------- do not disturb
 
 fn swaync(arg: &str) -> Option<bool> {
+    // swaync is a Linux notification center; elsewhere Logbook leaves the
+    // system's focus modes alone.
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
     let out = proc::output("swaync-client", &[arg, "-sw"], Duration::from_secs(3))?;
     match out.trim() {
         "true" => Some(true),
@@ -347,19 +382,6 @@ fn sync_dnd(d: &Shared) {
 
 // ------------------------------------------------------------------ meeting
 
-fn pw_record(cfg: &Config, path: &Path) -> Result<Owned> {
-    let mut cmd = Command::new("pw-record");
-    cmd.args(["--rate", "16000", "--channels", "1", "--format", "s16"]);
-    if !cfg.meeting.source.trim().is_empty() {
-        cmd.args(["--target", cfg.meeting.source.trim()]);
-    }
-    cmd.arg(path)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    proc::spawn(cmd, libc::SIGINT)
-}
-
 fn start_meeting(d: &Shared) -> Result<String> {
     {
         let mut st = d.lock();
@@ -371,7 +393,7 @@ fn start_meeting(d: &Shared) -> Result<String> {
         std::fs::create_dir_all(&dir)
             .map_err(|e| anyhow!("cannot create {}: {e}", dir.display()))?;
         let chunk = dir.join(time::chunk_name(1, t));
-        let rec = pw_record(&st.cfg, &chunk)?;
+        let rec = crate::capture::start(&st.cfg, &chunk)?;
         st.meeting = Some(MeetingRun {
             info: Meeting {
                 dir: dir.display().to_string(),
@@ -408,15 +430,13 @@ fn rotate(st: &mut State) {
     let t = now();
     let n = m.info.chunk + 1;
     let path = PathBuf::from(&m.info.dir).join(time::chunk_name(n, t));
-    match pw_record(&st.cfg, &path) {
+    match crate::capture::start(&st.cfg, &path) {
         Ok(rec) => {
             let mut old = std::mem::replace(&mut m.rec, rec);
             m.info.chunk = n;
             m.info.chunk_path = path.display().to_string();
             m.chunk_started = t;
-            std::thread::spawn(move || {
-                old.stop(libc::SIGINT, Duration::from_secs(3));
-            });
+            std::thread::spawn(move || old.stop());
         }
         Err(e) => st.problem = Some(format!("{e:#}")),
     }
@@ -434,7 +454,7 @@ fn stop_meeting(d: &Shared) -> Option<String> {
         run
     };
     let MeetingRun { info, mut rec, .. } = run;
-    rec.stop(libc::SIGINT, Duration::from_secs(3));
+    rec.stop();
     drop(rec);
     sync_dnd(d);
     let dir = PathBuf::from(&info.dir);
@@ -481,6 +501,11 @@ fn audio_source(cfg: &Config) -> Option<String> {
 }
 
 fn start_screen(d: &Shared, geometry: Option<String>) -> Result<String> {
+    if !cfg!(target_os = "linux") {
+        return Err(anyhow!(
+            "recording the screen is not on this platform yet (Linux records with wf-recorder)"
+        ));
+    }
     let geometry = geometry.filter(|g| !g.trim().is_empty()).ok_or_else(|| {
         anyhow!("a screen recording needs a region (logbook start screen asks slurp)")
     })?;
@@ -506,7 +531,7 @@ fn start_screen(d: &Shared, geometry: Option<String>) -> Result<String> {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
-        let rec = proc::spawn(cmd, libc::SIGINT)?;
+        let rec = proc::spawn(cmd, Sig::Int)?;
         st.screen = Some(ScreenRun {
             info: Screen {
                 path: path.display().to_string(),
@@ -545,7 +570,7 @@ fn stop_screen(d: &Shared) -> Option<String> {
         (rec, path, loudnorm)
     };
     // wf-recorder writes the MP4 index on SIGINT; give it time.
-    rec.stop(libc::SIGINT, Duration::from_secs(10));
+    rec.stop(Sig::Int, Duration::from_secs(10));
     drop(rec);
     let d2 = d.clone();
     std::thread::spawn(move || {
@@ -587,7 +612,7 @@ fn normalize(path: &Path) -> Result<()> {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    let mut job = proc::spawn(cmd, libc::SIGTERM)?;
+    let mut job = proc::spawn(cmd, Sig::Term)?;
     let status = job.child.wait()?;
     if status.success() && tmp.exists() {
         std::fs::rename(&tmp, path)?;
@@ -729,11 +754,14 @@ fn start_direct(d: &Shared, dir: &str, cfg: &Config) -> Result<()> {
         let mut c = Command::new(wrap[0]);
         c.args(&wrap[1..]).arg(&exe);
         c
-    } else {
+    } else if cfg!(unix) {
         // No lowprio: nice keeps it behind the desktop at least.
         let mut c = Command::new("nice");
         c.args(["-n", "19"]).arg(&exe);
         c
+    } else {
+        // Windows: its job runs at below normal priority.
+        Command::new(&exe)
     };
     cmd.arg("transcribe").arg(dir).stdin(Stdio::null());
     let _ = std::fs::create_dir_all(paths::state_dir());
@@ -746,7 +774,7 @@ fn start_direct(d: &Shared, dir: &str, cfg: &Config) -> Result<()> {
             cmd.stdout(f).stderr(f2);
         }
     }
-    let owned = proc::spawn(cmd, libc::SIGTERM)?;
+    let owned = proc::spawn_low(cmd, Sig::Term)?;
     let mut st = d.lock();
     st.direct = Some(owned);
     write_live(&st);
@@ -899,11 +927,11 @@ fn ticker(d: Shared) {
         let mut next_chunk = false;
         let chunk = st.cfg.meeting.chunk.max(10) as f64;
         if let Some(m) = st.meeting.as_mut() {
-            if let Some(status) = m.rec.try_wait() {
+            if let Some(status) = m.rec.ended() {
                 let quick = t - m.chunk_started < QUICK_DEATH;
                 m.quick_deaths = if quick { m.quick_deaths + 1 } else { 0 };
                 if m.quick_deaths >= 2 {
-                    fail_meeting = Some(format!("pw-record keeps exiting ({status})"));
+                    fail_meeting = Some(format!("{} keeps exiting ({status})", m.rec.name()));
                 } else {
                     next_chunk = true;
                 }
@@ -953,6 +981,10 @@ fn ticker(d: Shared) {
 
 // -------------------------------------------------------------------- board
 
+/// The drawer is the Linux layer-shell panel; elsewhere `logbook status`
+/// stands in for it.
+const DRAWER: bool = cfg!(target_os = "linux");
+
 fn spawn_board() {
     let exe = std::env::current_exe().ok();
     let local = exe
@@ -999,6 +1031,9 @@ fn to_board(st: &mut State, ev: Event) {
     if matches!(show, Event::Hide) {
         return;
     }
+    if !DRAWER {
+        return;
+    }
     st.pending = Some(show);
     if st
         .board_started
@@ -1041,12 +1076,15 @@ fn stop(d: &Shared, what: Option<What>) -> Reply {
     }
 }
 
-fn handle(d: Shared, stream: Stream) {
+fn handle(d: Shared, listener: &Listener, stream: Stream) {
     let Ok(read_half) = stream.try_clone() else {
         return;
     };
     let mut writer = stream;
-    let reader = BufReader::new(read_half);
+    let mut reader = BufReader::new(read_half);
+    if !listener.authorize(&mut reader) {
+        return;
+    }
     for line in reader.lines() {
         let Ok(line) = line else { return };
         if line.trim().is_empty() {
@@ -1103,6 +1141,9 @@ fn handle(d: Shared, stream: Stream) {
                 }
                 return;
             }
+            Request::Toggle { .. } | Request::Show { .. } if !DRAWER => Reply::err(
+                "the drawer is not on this platform yet; `logbook status` shows the same",
+            ),
             Request::Toggle { anchor } => {
                 to_board(&mut d.lock(), Event::Toggle { anchor });
                 Reply::ok()
@@ -1230,24 +1271,24 @@ fn recover(d: &Shared) {
     }
 }
 
-/// Stops everything on SIGTERM, SIGINT or SIGHUP and exits, so a stopped
-/// service or a logout never leaves a recorder running or do not disturb
-/// on.
+/// Stops everything on SIGTERM, SIGINT or SIGHUP (on Windows a console
+/// close, logoff or shutdown) and exits, so a stopped service or a logout
+/// never leaves a recorder running or do not disturb on.
 fn shutdown(d: &Shared, sig: i32) -> ! {
     eprintln!("logbook: stopping on signal {sig}");
     let meeting = d.lock().meeting.take();
     if let Some(mut m) = meeting {
-        m.rec.stop(libc::SIGINT, Duration::from_secs(3));
+        m.rec.stop();
     }
     let screen = d.lock().screen.take();
     if let Some(mut s) = screen {
         if let Some(mut r) = s.rec.take() {
-            r.stop(libc::SIGINT, Duration::from_secs(5));
+            r.stop(Sig::Int, Duration::from_secs(5));
         }
     }
     let direct = d.lock().direct.take();
     if let Some(mut t) = direct {
-        t.stop(libc::SIGTERM, Duration::from_secs(2));
+        t.stop(Sig::Term, Duration::from_secs(2));
     }
     if d.lock().dnd_held {
         swaync("-df");
@@ -1261,6 +1302,7 @@ fn shutdown(d: &Shared, sig: i32) -> ! {
     std::process::exit(0);
 }
 
+#[cfg(unix)]
 fn block_signals() -> libc::sigset_t {
     unsafe {
         let mut set: libc::sigset_t = std::mem::zeroed();
@@ -1273,11 +1315,45 @@ fn block_signals() -> libc::sigset_t {
     }
 }
 
+/// Calls [`shutdown`] when the daemon is told to stop: one thread waits
+/// for the signals every other thread blocks.
+#[cfg(unix)]
+fn on_stop(d: &Shared, set: libc::sigset_t) {
+    let d = d.clone();
+    std::thread::spawn(move || loop {
+        let mut sig: libc::c_int = 0;
+        if unsafe { libc::sigwait(&set, &mut sig) } == 0 {
+            shutdown(&d, sig);
+        }
+    });
+}
+
+/// Windows tells a console program to stop with a control event, on a
+/// thread of its own.
+#[cfg(windows)]
+fn on_stop(d: &Shared) {
+    use windows_sys::Win32::System::Console::SetConsoleCtrlHandler;
+    static DAEMON: std::sync::OnceLock<Shared> = std::sync::OnceLock::new();
+    unsafe extern "system" fn handler(event: u32) -> i32 {
+        match DAEMON.get() {
+            Some(d) => shutdown(d, event as i32),
+            None => 0,
+        }
+    }
+    if DAEMON.set(d.clone()).is_ok() {
+        // SAFETY: the handler lives for the whole program.
+        unsafe {
+            SetConsoleCtrlHandler(Some(handler), 1);
+        }
+    }
+}
+
 pub fn run() -> Result<i32> {
     // Blocked before any thread starts, so only the signal thread takes
     // them. std's process spawn empties the mask in each child.
+    #[cfg(unix)]
     let set = block_signals();
-    let listener = Listener::bind()?;
+    let listener = Arc::new(Listener::bind()?);
     let (cfg, cfg_error) = Config::load();
     if let Some(e) = &cfg_error {
         eprintln!("logbook: {e}");
@@ -1314,15 +1390,10 @@ pub fn run() -> Result<i32> {
         dnd: Mutex::new(()),
         history_scan: Mutex::new(()),
     });
-    {
-        let d = d.clone();
-        std::thread::spawn(move || loop {
-            let mut sig: libc::c_int = 0;
-            if unsafe { libc::sigwait(&set, &mut sig) } == 0 {
-                shutdown(&d, sig);
-            }
-        });
-    }
+    #[cfg(unix)]
+    on_stop(&d, set);
+    #[cfg(windows)]
+    on_stop(&d);
     recover(&d);
     {
         let mut st = d.lock();
@@ -1333,9 +1404,9 @@ pub fn run() -> Result<i32> {
     {
         let d = d.clone();
         std::thread::Builder::new()
-            .name("logbook-pipewire".into())
+            .name("logbook-mic".into())
             .spawn(move || {
-                crate::pw::watch(move |g| {
+                crate::micwatch::watch(move |g| {
                     let mut st = d.lock();
                     if st.graph == g {
                         return;
@@ -1350,6 +1421,7 @@ pub fn run() -> Result<i32> {
                 })
             })?;
     }
+    #[cfg(target_os = "linux")]
     {
         let d = d.clone();
         std::thread::spawn(move || {
@@ -1362,6 +1434,7 @@ pub fn run() -> Result<i32> {
             })
         });
     }
+    #[cfg(target_os = "linux")]
     {
         let d = d.clone();
         std::thread::spawn(move || crate::voxwatch::watch_history(|| rescan_history(&d)));
@@ -1376,7 +1449,8 @@ pub fn run() -> Result<i32> {
         match listener.accept() {
             Ok(stream) => {
                 let d = d.clone();
-                std::thread::spawn(move || handle(d, stream));
+                let l = listener.clone();
+                std::thread::spawn(move || handle(d, &l, stream));
             }
             Err(e) => {
                 eprintln!("logbook: accept failed: {e}");

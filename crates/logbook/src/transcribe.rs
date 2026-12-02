@@ -175,7 +175,8 @@ fn work(dir: &Path, key: &str) -> Result<PathBuf> {
     Ok(out)
 }
 
-#[cfg(test)]
+/// The fake transcriber is a POSIX shell script using GNU `stat`.
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
 

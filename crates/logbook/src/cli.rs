@@ -39,6 +39,10 @@ Usage:
 Config: ~/.config/logbook/config.toml
 ";
 
+/// The drawer, dictation, screen capture and the Linux desktop's helpers
+/// (systemd, swaync, waybar, Hyprland) are Linux only for now.
+const LINUX: bool = cfg!(target_os = "linux");
+
 fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
 }
@@ -91,6 +95,11 @@ pub fn run(args: &[String]) -> Result<i32> {
             say(Request::Mark)
         }
         Some("dictate") => {
+            if !LINUX {
+                return Err(anyhow!(
+                    "dictation is not on this platform yet (voxtype runs on Linux)"
+                ));
+            }
             let s = std::process::Command::new("voxtype")
                 .args(["record", "toggle"])
                 .status()
@@ -152,7 +161,7 @@ fn ensure_daemon() -> Result<()> {
     if logbook_core::transport::daemon_alive() {
         return Ok(());
     }
-    if unit_file().exists() {
+    if LINUX && unit_file().exists() {
         let _ = std::process::Command::new("systemctl")
             .args(["--user", "start", "--no-block", "logbook.service"])
             .stdin(std::process::Stdio::null())
@@ -178,6 +187,7 @@ fn ensure_daemon() -> Result<()> {
         .stdin(std::process::Stdio::null())
         .stdout(out.try_clone()?)
         .stderr(out);
+    #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
         // Its own session, so restarting the bar does not take the daemon
@@ -188,6 +198,16 @@ fn ensure_daemon() -> Result<()> {
                 Ok(())
             });
         }
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        use windows_sys::Win32::System::Threading::{
+            CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW, DETACHED_PROCESS,
+        };
+        // No console of its own and none shared with this one, so closing
+        // the terminal does not take the daemon (and a recording) with it.
+        cmd.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
     let mut child = cmd.spawn()?;
     for _ in 0..60 {
@@ -204,6 +224,11 @@ fn ensure_daemon() -> Result<()> {
 }
 
 fn open(toggle: bool, args: &[String]) -> Result<i32> {
+    if !LINUX {
+        return Err(anyhow!(
+            "the drawer is not on this platform yet; `logbook status` shows the same"
+        ));
+    }
     let (cfg, _) = Config::load();
     // Ask the compositor first: the cursor is still on the icon.
     let anchor = bar_anchor::hypr::anchor(&cfg.bar.namespace, flag(args, "--center"));
@@ -233,6 +258,8 @@ fn start(w: What) -> Result<i32> {
     ensure_daemon()?;
     let geometry = match w {
         What::Meeting => None,
+        // The daemon says screen capture is not on this platform yet.
+        What::Screen if !LINUX => None,
         What::Screen => {
             if snapshot().is_some_and(|s| s.screen.is_some()) {
                 println!("already recording the screen");
@@ -376,18 +403,71 @@ fn copy(dir: Option<&str>) -> Result<i32> {
             .ok_or_else(|| anyhow!("no meeting has a transcript yet"))?,
     };
     let text = std::fs::read(&path)?;
-    let mut child = std::process::Command::new("wl-copy")
+    to_clipboard(&text)?;
+    println!("copied {}", paths::tilde(&path));
+    Ok(0)
+}
+
+/// Puts text on the clipboard: `wl-copy` on Linux, `pbcopy` on macOS.
+#[cfg(unix)]
+fn to_clipboard(text: &[u8]) -> Result<()> {
+    let tool = if cfg!(target_os = "macos") {
+        "pbcopy"
+    } else {
+        "wl-copy"
+    };
+    let mut child = std::process::Command::new(tool)
         .stdin(std::process::Stdio::piped())
         .spawn()
-        .map_err(|e| anyhow!("cannot run wl-copy: {e}"))?;
+        .map_err(|e| anyhow!("cannot run {tool}: {e}"))?;
     child
         .stdin
         .take()
-        .ok_or_else(|| anyhow!("wl-copy has no stdin"))?
-        .write_all(&text)?;
+        .ok_or_else(|| anyhow!("{tool} has no stdin"))?
+        .write_all(text)?;
     child.wait()?;
-    println!("copied {}", paths::tilde(&path));
-    Ok(0)
+    Ok(())
+}
+
+/// Puts text on the Windows clipboard as Unicode text.
+#[cfg(windows)]
+fn to_clipboard(text: &[u8]) -> Result<()> {
+    use windows_sys::Win32::System::DataExchange::{
+        CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+    };
+    use windows_sys::Win32::System::Memory::{
+        GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE,
+    };
+    const CF_UNICODETEXT: u32 = 13;
+    let wide: Vec<u16> = String::from_utf8_lossy(text)
+        .replace("\r\n", "\n")
+        .replace('\n', "\r\n")
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    // SAFETY: the clipboard owns the memory once SetClipboardData succeeds;
+    // until then nothing else holds it.
+    unsafe {
+        if OpenClipboard(std::ptr::null_mut()) == 0 {
+            return Err(anyhow!("cannot open the clipboard"));
+        }
+        let size = wide.len() * 2;
+        let mem = GlobalAlloc(GMEM_MOVEABLE, size);
+        let ok = !mem.is_null() && {
+            let p = GlobalLock(mem) as *mut u16;
+            !p.is_null() && {
+                std::ptr::copy_nonoverlapping(wide.as_ptr(), p, wide.len());
+                GlobalUnlock(mem);
+                EmptyClipboard();
+                !SetClipboardData(CF_UNICODETEXT, mem).is_null()
+            }
+        };
+        CloseClipboard();
+        if !ok {
+            return Err(anyhow!("cannot put the transcript on the clipboard"));
+        }
+    }
+    Ok(())
 }
 
 fn status(json: bool) -> Result<i32> {
@@ -436,6 +516,7 @@ fn status(json: bool) -> Result<i32> {
     row(
         "dictation",
         match s.dictation {
+            Dictation::Stopped if !LINUX => "not on this platform yet",
             Dictation::Stopped => "voxtype is not running",
             Dictation::Idle => "ready",
             Dictation::Recording => "listening",
@@ -445,7 +526,9 @@ fn status(json: bool) -> Result<i32> {
     let h = &s.history;
     row(
         "history",
-        &if !h.known {
+        &if !h.known && !LINUX {
+            "not on this platform yet".to_string()
+        } else if !h.known {
             "unknown (needs voxtype 1.3 or newer)".to_string()
         } else {
             let kept = match h.count {
@@ -463,7 +546,7 @@ fn status(json: bool) -> Result<i32> {
         },
     );
     if !s.mic_known {
-        row("mic", "unknown (PipeWire is not answering)");
+        row("mic", &format!("unknown ({})", crate::micwatch::SILENT));
     } else if s.mic.is_empty() {
         row("mic", "closed");
     } else {
@@ -544,6 +627,11 @@ fn doctor() -> Result<i32> {
     }
     match paths::xdg_runtime() {
         Some(d) => check(Some(true), "runtime dir", &d.display().to_string()),
+        None if !LINUX => check(
+            None,
+            "runtime dir",
+            &paths::runtime_dir().display().to_string(),
+        ),
         None => {
             failed = true;
             check(
@@ -553,28 +641,40 @@ fn doctor() -> Result<i32> {
             )
         }
     }
-    for (tool, why, needed) in [
-        ("pw-record", "records meetings", true),
-        ("wf-recorder", "records the screen", true),
-        ("slurp", "picks the screen region", true),
-        (
-            "ffmpeg",
-            "normalizes a capture's loudness",
-            cfg.screen.loudnorm,
-        ),
-        ("swaync-client", "do not disturb while recording", false),
-        (
-            "notify-send",
-            "says when a recording or transcript is saved",
-            false,
-        ),
-        ("wl-copy", "copies transcripts", false),
-        (
-            "pactl",
-            "finds the speakers' monitor for screen audio",
-            cfg.screen.audio == "monitor",
-        ),
-    ] {
+    if !LINUX {
+        for (what, why) in NOT_YET {
+            check(None, what, &format!("not on this platform yet; {why}"));
+        }
+    }
+    let tools: &[(&str, &str, bool)] = if LINUX {
+        &[
+            ("pw-record", "records meetings", true),
+            ("wf-recorder", "records the screen", true),
+            ("slurp", "picks the screen region", true),
+            (
+                "ffmpeg",
+                "normalizes a capture's loudness",
+                cfg.screen.loudnorm,
+            ),
+            ("swaync-client", "do not disturb while recording", false),
+            (
+                "notify-send",
+                "says when a recording or transcript is saved",
+                false,
+            ),
+            ("wl-copy", "copies transcripts", false),
+            (
+                "pactl",
+                "finds the speakers' monitor for screen audio",
+                cfg.screen.audio == "monitor",
+            ),
+        ]
+    } else if cfg!(target_os = "macos") {
+        &[("pbcopy", "copies transcripts", false)]
+    } else {
+        &[]
+    };
+    for &(tool, why, needed) in tools {
         match paths::which(tool) {
             Some(_) => check(Some(true), tool, why),
             None if needed => {
@@ -598,6 +698,7 @@ fn doctor() -> Result<i32> {
         }
     }
     match logbook_core::paths::voxtype_dir() {
+        _ if !LINUX => {}
         Some(d) => {
             let s = logbook_core::voxtype::read(&d);
             check(
@@ -640,7 +741,7 @@ fn doctor() -> Result<i32> {
         .first()
         .map(String::as_str)
         .unwrap_or("");
-    if !wrap.is_empty() {
+    if !wrap.is_empty() && (LINUX || paths::which(wrap).is_some()) {
         check(
             paths::which(wrap).is_some().then_some(true),
             "wrap",
@@ -664,14 +765,49 @@ fn doctor() -> Result<i32> {
     if let Some(s) = snapshot() {
         check(
             Some(s.mic_known),
-            "pipewire",
-            if s.mic_known {
-                "the lamp sees every app on the mic"
+            crate::micwatch::NAME,
+            &if s.mic_known {
+                "the lamp sees every app on the mic".to_string()
             } else {
-                "not answering; only Logbook's own recordings light the lamp"
+                format!(
+                    "{}; only Logbook's own recordings light the lamp",
+                    crate::micwatch::SILENT
+                )
             },
         );
     }
+    if LINUX {
+        linux_desktop();
+    }
+    check(
+        None,
+        "recordings",
+        &format!(
+            "meetings in {}, captures in {}",
+            paths::tilde(&cfg.meeting_dir()),
+            paths::tilde(&cfg.screen_dir())
+        ),
+    );
+    Ok(if failed { 1 } else { 0 })
+}
+
+/// What Logbook does only on Linux for now, and what stands in for it.
+const NOT_YET: [(&str, &str); 5] = [
+    ("screen", "Linux records it with wf-recorder"),
+    ("dictation", "voxtype runs on Linux"),
+    (
+        "drawer",
+        "`logbook status` and `logbook list` show the same",
+    ),
+    (
+        "do not disturb",
+        "Logbook leaves the system's focus modes alone",
+    ),
+    ("systemd", "`logbook bar` or any command starts the daemon"),
+];
+
+/// The Linux desktop's parts: Hyprland, waybar and the drawer.
+fn linux_desktop() {
     match bar_anchor::hypr::socket() {
         Some(_) => check(
             Some(true),
@@ -712,18 +848,9 @@ fn doctor() -> Result<i32> {
             "logbook-board not next to logbook; it must be on PATH",
         ),
     }
-    check(
-        None,
-        "recordings",
-        &format!(
-            "meetings in {}, captures in {}",
-            paths::tilde(&cfg.meeting_dir()),
-            paths::tilde(&cfg.screen_dir())
-        ),
-    );
-    Ok(if failed { 1 } else { 0 })
 }
 
+#[cfg(target_os = "linux")]
 const UNIT: &str = "\
 [Unit]
 Description=Logbook: the On Air lamp's daemon (recorders, mic watch, transcripts)
@@ -744,6 +871,11 @@ WantedBy=graphical-session.target
 ";
 
 fn setup(systemd: bool) -> Result<i32> {
+    if systemd && !LINUX {
+        return Err(anyhow!(
+            "--systemd is Linux only; `logbook bar` or any command starts the daemon"
+        ));
+    }
     let (cfg, _) = Config::load();
     let exe = std::env::current_exe()?;
     let exe_s = exe.display().to_string();
@@ -762,6 +894,7 @@ fn setup(systemd: bool) -> Result<i32> {
             paths::tilde(dir.parent().unwrap_or(&dir))
         );
     }
+    #[cfg(target_os = "linux")]
     if systemd {
         let unit = unit_file();
         if let Some(d) = unit.parent() {
@@ -794,6 +927,7 @@ fn setup(systemd: bool) -> Result<i32> {
 }
 
 /// The pid of the process holding the daemon socket.
+#[cfg(target_os = "linux")]
 fn daemon_pid() -> Option<i32> {
     use std::os::unix::io::AsRawFd;
     let s = logbook_core::transport::connect().ok()?;
