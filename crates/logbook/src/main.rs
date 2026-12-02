@@ -4,6 +4,8 @@ mod bar;
 mod capture;
 mod cli;
 mod daemon;
+#[cfg(target_os = "macos")]
+mod macmic;
 mod micwatch;
 #[cfg(not(target_os = "linux"))]
 mod native;
@@ -13,6 +15,8 @@ mod pw;
 mod transcribe;
 #[cfg(target_os = "linux")]
 mod voxwatch;
+#[cfg(windows)]
+mod winmic;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

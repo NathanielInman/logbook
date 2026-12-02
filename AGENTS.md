@@ -11,14 +11,17 @@ for whatever you change.
   identical across the apps.
 - `logbook-core`: paths, config, the model and lamp order (`model.rs`), the
   socket protocol, the recordings on disk (`library.rs`), the transcript plan
-  (`plan.rs`), and the parsers: WAV and MP4 (`media.rs`), PipeWire's graph
-  (`mic.rs`), voxtype's state (`voxtype.rs`), Switchyard's snapshot
+  (`plan.rs`), the 16 kHz resampler the Windows and macOS recorders use
+  (`pcm.rs`), and the parsers: WAV and MP4 (`media.rs`), PipeWire's graph
+  and the other platforms' mic holders (`mic.rs`), voxtype's state (`voxtype.rs`), Switchyard's snapshot
   (`yard.rs`), waybar's CSS (`waybar.rs`). No processes, no PipeWire, no
   GTK.
-- `logbook`: the daemon (`daemon.rs`), child ownership (`proc.rs`), the
-  PipeWire thread (`pw.rs`), the voxtype watches on its state and history
-  (`voxwatch.rs`), the transcribe worker (`transcribe.rs`), the CLI and the
-  waybar line.
+- `logbook`: the daemon (`daemon.rs`), child ownership (`proc.rs`), meeting
+  capture behind a `Recorder` (`capture.rs`: pw-record on Linux, cpal in
+  `native.rs` on Windows and macOS), who has the mic (`micwatch.rs`: the
+  PipeWire thread in `pw.rs`, `winmic.rs`, `macmic.rs`), the voxtype
+  watches on its state and history (`voxwatch.rs`, Linux only), the
+  transcribe worker (`transcribe.rs`), the CLI and the waybar line.
 - `logbook-board`: the GTK4 layer-shell drawer. `anim.rs` and `stage.rs`
   came from Roundhouse's board by way of Tannoy.
 
@@ -45,7 +48,8 @@ Dictations tab made-up history: the real `voxtype history list` reads it.
 The drawer's Turn on, Pause and Resume write voxtype's real config; give
 voxtype a scratch one with `XDG_CONFIG_HOME` before clicking them.
 
-Never test recording against the real microphone. WirePlumber here ignores
+Never test recording against the real microphone, on any platform: the
+cpal recorder's tests write made-up samples and open no device. WirePlumber here ignores
 `pw-record --target` for a virtual source and links the default mic anyway.
 Put fake `pw-record`, `wf-recorder`, `slurp` and `ffmpeg` scripts first on
 `PATH` instead: a `pw-record` that appends silence to a WAV and exits 0 on

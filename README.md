@@ -135,6 +135,30 @@ Switchyard to reload. `--systemd` adds `~/.config/systemd/user/logbook.service`
 and starts it; without it, `logbook bar` starts the daemon the first time it
 runs.
 
+## Windows and macOS
+
+The daemon, the CLI and meetings with their transcripts run on Windows and
+macOS too; build it with `cargo build --release` and run `logbook daemon`
+(any command starts it). What each platform does there:
+
+| | Windows | macOS |
+|---|---|---|
+| Record a meeting | WASAPI, in the daemon | Core Audio, in the daemon |
+| Who has the mic | the microphone privacy records (Windows 10 1903 or newer) | Core Audio's process list (macOS 14 or newer) |
+| Transcripts | Switchyard, or directly at below normal priority | Switchyard, or directly under `lowprio` or `nice` |
+| Copy | the clipboard | `pbcopy` |
+| Notifications | the daemon's log only | Notification Center |
+| Screen, dictation, drawer, do not disturb, `setup --systemd` | not on this platform yet | not on this platform yet |
+
+`meeting.source` names an input device as the system lists it; empty is
+the default input. voxtype is Linux only, so point `transcribe.command` at
+a transcriber that prints text for a WAV file. On macOS the program that
+starts the daemon (your terminal) asks for microphone access the first time
+a meeting records. `logbook status` and `logbook bar` work as on Linux;
+`logbook doctor` lists what is not on the platform yet. Both native
+backends are built and tested in CI but have not been tried on a real
+Windows or Mac desktop yet.
+
 ## Put it in your bar
 
 ```jsonc

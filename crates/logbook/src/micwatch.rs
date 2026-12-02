@@ -1,20 +1,25 @@
 //! Who has a microphone open, followed without polling. Linux follows
-//! PipeWire's graph (`pw`); the other platforms report the apps that hold
-//! a microphone.
+//! PipeWire's graph (`pw`); Windows reads the microphone privacy records
+//! (`winmic`) and macOS Core Audio's process list (`macmic`), which name
+//! the apps that hold a microphone.
 
 use logbook_core::model::MicUser;
 
 /// The backend, as `logbook doctor` names it.
 #[cfg(target_os = "linux")]
 pub const NAME: &str = "pipewire";
-#[cfg(not(target_os = "linux"))]
-pub const NAME: &str = "mic watch";
+#[cfg(windows)]
+pub const NAME: &str = "mic privacy";
+#[cfg(target_os = "macos")]
+pub const NAME: &str = "core audio";
 
 /// Why the backend cannot tell who has the mic.
 #[cfg(target_os = "linux")]
 pub const SILENT: &str = "PipeWire is not answering";
-#[cfg(not(target_os = "linux"))]
-pub const SILENT: &str = "not on this platform yet";
+#[cfg(windows)]
+pub const SILENT: &str = "Windows has no microphone consent store to read";
+#[cfg(target_os = "macos")]
+pub const SILENT: &str = "Core Audio has no process list (macOS 14 or newer has)";
 
 /// What the platform last reported.
 #[cfg(target_os = "linux")]
@@ -30,10 +35,14 @@ pub fn watch(send: impl Fn(Option<Seen>) + 'static) {
     crate::pw::watch(send)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(windows)]
 pub fn watch(send: impl Fn(Option<Seen>) + 'static) {
-    eprintln!("logbook: who has the mic is not on this platform yet");
-    send(None);
+    crate::winmic::watch(send)
+}
+
+#[cfg(target_os = "macos")]
+pub fn watch(send: impl Fn(Option<Seen>) + 'static) {
+    crate::macmic::watch(send)
 }
 
 /// The apps holding a microphone. `ours` are Logbook's recorders' pids.

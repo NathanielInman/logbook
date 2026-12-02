@@ -54,7 +54,7 @@ Crates:
 | Crate | What |
 |---|---|
 | [`bar-anchor`](https://github.com/NathanielInman/bar-anchor) | Anchoring and panel placement, shared by the waybar apps and pinned by tag in the root `Cargo.toml`. |
-| `logbook-core` | Paths, config, model, socket protocol, recordings on disk, the transcript plan, and the WAV, MP4, PipeWire-graph, voxtype and Switchyard parsers. No processes, no PipeWire, no GTK. |
+| `logbook-core` | Paths, config, model, socket protocol, recordings on disk, the transcript plan, the 16 kHz resampler, and the WAV, MP4, PipeWire-graph, voxtype and Switchyard parsers. No processes, no PipeWire, no GTK. |
 | `logbook` | The daemon, the CLI, the waybar module and the transcribe worker. |
 | `logbook-board` | The drawer. |
 
@@ -108,6 +108,17 @@ is stopped, so no audio falls between them. This is the layout
 A pw-record that exits on its own gets replaced by the next chunk. Two that
 die within 3 seconds of starting stop the meeting with a problem the drawer
 shows.
+
+Windows and macOS have no pw-record, so the daemon records there itself,
+through cpal (WASAPI, Core Audio), behind the same `Recorder` trait. One
+thread per chunk owns the input stream of `meeting.source` (a device name;
+empty is the default input), opened only by a meeting start or the next
+chunk of one and closed when the chunk stops. The device's own rate and
+channels are averaged down to 16 kHz mono 16-bit (`logbook_core::pcm`), so
+the chunks match Linux's. The header's sizes are written when the chunk
+closes; a daemon that dies mid-chunk leaves them at zero, which the WAV
+reader takes as "to the end of the file". A device that goes away ends the
+chunk, and the ticker starts the next one as it does for a dead pw-record.
 
 **Marks.** `logbook mark` stores seconds since the start in the folder's
 `marks.json` (`[{"at": 1872.4}]`). The transcript gets `## Mark 2 · 00:31:12`
@@ -203,6 +214,18 @@ native clients fall back to the client's `pipewire.sec.pid`.
 When PipeWire is not answering the lamp only knows Logbook's own
 recordings; `logbook status` and the drawer say so. The thread reconnects
 with backoff.
+
+Windows and macOS say which apps hold a microphone, not through which
+stream. On Windows the daemon reads the microphone consent store under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone`
+(what Settings, Privacy, Microphone lists): a record with a start time and a
+zero stop time is an app recording now. Desktop programs are named by their
+`.exe`, Store apps by their package. `RegNotifyChangeKeyValue` wakes the
+watch on a change. On macOS (14 and newer) Core Audio's process objects say
+which processes run input; listeners on the process list and on each
+process's input flag wake the watch, and a helper inside an app counts as
+the app (`Google Chrome Helper` is `Google Chrome`). On both, the daemon
+records in its own process, so its own entry is **ours**.
 
 ## Dictation
 
