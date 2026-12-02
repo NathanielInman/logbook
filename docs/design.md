@@ -417,3 +417,12 @@ from = "waybar"
 | m | mark |
 | s | start (via slurp) or stop a screen capture |
 | Esc, a click outside | close |
+
+A click anywhere outside the panel, on any monitor, closes the drawer and
+still lands where it was aimed (`bar_anchor::outside`). The surface takes the
+pointer on the panel only; while the drawer is open Hyprland binds the mouse
+buttons to a non-consuming event, which reports presses elsewhere, and closing
+gives up the keyboard and the pointer before the close animation. A press on
+the bar icon closes the drawer, and the toggle the bar then sends for that
+press is dropped. Without Hyprland's Lua config (0.55) the surface takes the
+pointer everywhere: a click on its own monitor closes it and is spent.

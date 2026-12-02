@@ -141,7 +141,7 @@ pub fn main() -> glib::ExitCode {
             .inspect_err(|e| eprintln!("logbook-board: {e}"))
             .ok()
         };
-        let drawer = Drawer::new(app, tx.clone());
+        let drawer = Drawer::new(app, tx.clone(), render.is_none() && layer_shell());
         for path in [
             logbook_core::waybar::style_path(),
             logbook_core::paths::style_file(),

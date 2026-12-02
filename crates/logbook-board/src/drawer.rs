@@ -6,10 +6,11 @@
 use crate::anim::{Motion, Spring};
 use crate::meter::Meter;
 use crate::stage::Stage;
+use bar_anchor::outside::Outside;
 use bar_anchor::Anchor;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use gtk4_layer_shell::{Edge as LsEdge, KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{Edge as LsEdge, Layer, LayerShell};
 use logbook_core::config::Config;
 use logbook_core::model::{
     Dictated, Dictation, Job, JobState, Kind, Lamp, Recording, ScreenPhase, Snapshot, Transcript,
@@ -207,6 +208,9 @@ struct Clock {
 
 pub struct Drawer {
     window: gtk::ApplicationWindow,
+    /// Closes the drawer on an outside press, which still lands. Only a
+    /// layer surface has one.
+    outside: Option<Rc<Outside>>,
     panel: gtk::Box,
     stage: Stage,
     spring: Spring,
@@ -241,7 +245,7 @@ pub struct Drawer {
 }
 
 impl Drawer {
-    pub fn new(app: &gtk::Application, _tx: async_channel::Sender<Msg>) -> Rc<Drawer> {
+    pub fn new(app: &gtk::Application, _tx: async_channel::Sender<Msg>, layer: bool) -> Rc<Drawer> {
         let (cfg, _) = Config::load();
         let window = gtk::ApplicationWindow::new(app);
         window.add_css_class("logbook");
@@ -249,7 +253,7 @@ impl Drawer {
         window.set_title(Some("Logbook"));
         // Without layer-shell (another backend, `--render`) it is a plain
         // window.
-        if crate::linux::layer_shell() {
+        if layer {
             window.init_layer_shell();
             window.set_layer(Layer::Overlay);
             window.set_namespace(Some("logbook"));
@@ -257,7 +261,6 @@ impl Drawer {
                 window.set_anchor(e, true);
             }
             window.set_exclusive_zone(0);
-            window.set_keyboard_mode(KeyboardMode::Exclusive);
         } else {
             window.set_default_size(cfg.drawer.width as i32 + 80, 760);
         }
@@ -352,8 +355,10 @@ impl Drawer {
         );
         window.set_child(Some(&stage));
 
+        let outside = layer.then(|| Outside::new(&window, "logbook"));
         let d = Rc::new(Drawer {
             window,
+            outside,
             panel: panel.clone(),
             stage,
             spring,
@@ -393,8 +398,23 @@ impl Drawer {
                     d.hide();
                 }
             });
-            let s = self.spring.clone();
-            self.stage.connect_placed(move |(x, y)| s.set_origin(x, y));
+            if let Some(outside) = &self.outside {
+                let w = Rc::downgrade(self);
+                outside.connect(move || {
+                    if let Some(d) = w.upgrade() {
+                        d.hide();
+                    }
+                });
+            }
+            let w = Rc::downgrade(self);
+            self.stage.connect_placed(move |(x, y)| {
+                if let Some(d) = w.upgrade() {
+                    d.spring.set_origin(x, y);
+                    if let Some(o) = &d.outside {
+                        o.placed(d.stage.rect());
+                    }
+                }
+            });
         }
         for (i, t) in self.tabs.iter().enumerate() {
             let w = Rc::downgrade(self);
@@ -516,7 +536,7 @@ impl Drawer {
             Msg::Event(Event::Toggle { anchor }) => {
                 if self.visible.get() {
                     self.hide();
-                } else {
+                } else if !self.swallow_toggle() {
                     self.show(anchor);
                 }
             }
@@ -573,6 +593,9 @@ impl Drawer {
     }
 
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
+        if let Some(o) = &self.outside {
+            o.opened();
+        }
         if let Some(name) = anchor.as_ref().and_then(|a| a.monitor.clone()) {
             if let Some(m) = find_monitor(&name) {
                 self.window.set_monitor(Some(&m));
@@ -593,9 +616,18 @@ impl Drawer {
         }
     }
 
+    /// Whether a toggle is the rest of the click on the bar icon that closed
+    /// the drawer.
+    fn swallow_toggle(&self) -> bool {
+        self.outside.as_ref().is_some_and(|o| o.swallow_toggle())
+    }
+
     fn hide(self: &Rc<Self>) {
         if !self.visible.replace(false) {
             return;
+        }
+        if let Some(o) = &self.outside {
+            o.closing();
         }
         let w = Rc::downgrade(self);
         self.spring.play_out(move || {
