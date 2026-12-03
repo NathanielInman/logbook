@@ -64,6 +64,26 @@ echo "heard $(( ($(stat -c %s "$1") - 44) / 3200 )) tenths"
 
 const NOTIFY: &str = "#!/bin/sh\nshift 4\necho \"$*\" >> \"$CTL/notify.log\"\n";
 
+/// Puts a program in place through `install`. Were this process to write it,
+/// a child another test forks meanwhile would hold it open for writing, and
+/// running it would fail with "text file busy".
+fn install(from: &Path, to: &Path) {
+    let ok = Command::new("install")
+        .arg("-m755")
+        .args([from, to])
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok, "install {}", to.display());
+}
+
+/// Installs a script.
+fn script(to: &Path, body: &str) {
+    let src = to.with_extension("src");
+    std::fs::write(&src, body).unwrap();
+    install(&src, to);
+}
+
 struct Rig {
     root: PathBuf,
     daemon: Option<Child>,
@@ -95,9 +115,7 @@ impl Rig {
             ("lowprio", "#!/bin/sh\nexec \"$@\"\n"),
             ("logbook-board", "#!/bin/sh\nexit 0\n"),
         ] {
-            let p = root.join("bin").join(name);
-            std::fs::write(&p, body).unwrap();
-            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            script(&root.join("bin").join(name), body);
         }
         std::fs::write(root.join("ctl/dnd"), "false\n").unwrap();
         let rig = Rig { root, daemon: None };
@@ -657,14 +675,14 @@ fn a_meeting_folder_through_a_symlink_is_one_meeting() {
 fn a_program_installed_over_still_transcribes() {
     let mut r = Rig::new("dnd = false");
     let exe = r.root.join("bin/logbook");
-    std::fs::copy(env!("CARGO_BIN_EXE_logbook"), &exe).unwrap();
+    install(Path::new(env!("CARGO_BIN_EXE_logbook")), &exe);
     let mut c = r.command_of(&exe, &["daemon"]);
     c.stdout(Stdio::null()).stderr(Stdio::null());
     r.start(c);
     let dir = r.meeting();
     // `install` unlinks the old file.
     std::fs::remove_file(&exe).unwrap();
-    std::fs::copy(env!("CARGO_BIN_EXE_logbook"), &exe).unwrap();
+    install(Path::new(env!("CARGO_BIN_EXE_logbook")), &exe);
     r.cmd("stop", "meeting");
     r.transcribed(&dir);
 }
@@ -677,9 +695,15 @@ fn an_idle_daemon_tells_the_drawer_nothing() {
     let mut s = UnixStream::connect(r.root.join("run/logbook.sock")).unwrap();
     s.write_all(b"{\"cmd\":\"subscribe\",\"kind\":\"board\"}\n")
         .unwrap();
-    s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
     let mut lines = BufReader::new(s).lines();
     assert!(lines.next().unwrap().unwrap().contains("snapshot"));
+    // Looking again finds only the clock moved.
+    for _ in 0..3 {
+        r.snap();
+        r.ask(json!({"cmd":"rescan"}));
+        nap(200);
+    }
     assert!(lines.next().unwrap().is_err(), "nothing changed");
 }
 
@@ -841,16 +865,12 @@ fn the_cli_says_what_it_does_not_take() {
     let dir = old_meeting(&r, "2026-11-11_10-01-00");
     std::fs::write(dir.join("transcript.md"), "# x\n").unwrap();
     let wl = r.root.join("bin/wl-copy");
-    std::fs::write(&wl, "#!/bin/sh\ncat >/dev/null\nexit 1\n").unwrap();
-    std::fs::set_permissions(&wl, std::fs::Permissions::from_mode(0o755)).unwrap();
+    script(&wl, "#!/bin/sh\ncat >/dev/null\nexit 1\n");
     let (c, said) = code(&mut r.command(&["copy", dir.to_str().unwrap()]));
     assert_eq!(c, Some(1), "{said}");
     // slurp that broke is not an Escape.
     let slurp = r.root.join("bin/slurp");
-    let put = |s: &str| {
-        std::fs::write(&slurp, format!("#!/bin/sh\necho '{s}' >&2\nexit 1\n")).unwrap();
-        std::fs::set_permissions(&slurp, std::fs::Permissions::from_mode(0o755)).unwrap();
-    };
+    let put = |s: &str| script(&slurp, &format!("#!/bin/sh\necho '{s}' >&2\nexit 1\n"));
     r.up();
     put("selection cancelled");
     assert_eq!(code(&mut r.command(&["start", "screen"])).0, Some(0));

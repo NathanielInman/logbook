@@ -227,6 +227,37 @@ fn work(dir: &Path, key: &str) -> Result<PathBuf> {
 mod tests {
     use super::*;
 
+    /// Put in place by a child: a file this process writes may still be open
+    /// for writing in a child another test forks, and then cannot be run.
+    fn script(to: &Path, body: &str) {
+        let src = to.with_extension("src");
+        std::fs::write(&src, body).unwrap();
+        let s = Command::new("install")
+            .arg("-m755")
+            .args([src.as_path(), to])
+            .status();
+        assert!(s.unwrap().success());
+    }
+
+    #[test]
+    fn two_workers_on_one_meeting_take_turns() {
+        let dir = std::env::temp_dir().join(format!("logbook-claim-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (first, waited) = claim(&dir);
+        assert!(first.is_some() && !waited);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let d = dir.clone();
+        std::thread::spawn(move || {
+            let (f, waited) = claim(&d);
+            let _ = tx.send((f.is_some(), waited));
+        });
+        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+        drop(first);
+        let got = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(got, (true, true));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn transcribes_a_meeting_with_a_fake_transcriber() {
         let root = std::env::temp_dir().join(format!("logbook-tx-{}", std::process::id()));
@@ -242,13 +273,7 @@ mod tests {
         library::write_marks(&dir, &[25.0]).unwrap();
         // A transcriber that says how long each piece is.
         let fake = root.join("fake.sh");
-        std::fs::write(
-            &fake,
-            "#!/bin/sh\nsz=$(stat -c %s \"$1\")\necho \"[BLANK_AUDIO]\"\necho \"piece of $(( (sz - 44) / 32000 )) seconds\"\n",
-        )
-        .unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        script(&fake, "#!/bin/sh\nsz=$(stat -c %s \"$1\")\necho \"[BLANK_AUDIO]\"\necho \"piece of $(( (sz - 44) / 32000 )) seconds\"\n");
         let cfgdir = root.join("cfg");
         std::fs::create_dir_all(&cfgdir).unwrap();
         std::fs::write(
@@ -269,11 +294,7 @@ mod tests {
 
         // A chunk whose recorder never wrote its sizes: the transcriber
         // gets a copy that has them, not a file it takes for silence.
-        std::fs::write(
-            &fake,
-            "#!/bin/sh\nset -- $(od -An -tu4 -j40 -N4 \"$1\")\necho \"header says $(( $1 / 32000 )) seconds\"\n",
-        )
-        .unwrap();
+        script(&fake, "#!/bin/sh\nset -- $(od -An -tu4 -j40 -N4 \"$1\")\necho \"header says $(( $1 / 32000 )) seconds\"\n");
         let _ = std::fs::remove_file(dir.join(library::MARKS));
         let mut open = wav(7);
         open[40..44].copy_from_slice(&[0; 4]);
