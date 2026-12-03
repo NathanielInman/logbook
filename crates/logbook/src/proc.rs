@@ -124,14 +124,34 @@ fn reset_signals() {
     }
 }
 
-/// A command whose child starts with a clean signal state (and, on
-/// Windows, without a console window).
+/// The umask from before [`private_files`], to give back to helpers.
+#[cfg(unix)]
+static UMASK: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+
+/// Makes what this process and its recorders write readable by the user
+/// alone: it is what was said in a meeting. The helpers [`command`] starts
+/// (the drawer, and what the user opens from it) get the old umask back.
+pub fn private_files() {
+    #[cfg(unix)]
+    {
+        // SAFETY: umask cannot fail.
+        let old = unsafe { libc::umask(0o077) };
+        UMASK.store(old as u32, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+/// A command whose child starts with a clean signal state and the user's
+/// umask (and, on Windows, without a console window).
 pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
     let mut c = Command::new(program);
     #[cfg(unix)]
     unsafe {
         c.pre_exec(|| {
             reset_signals();
+            let m = UMASK.load(std::sync::atomic::Ordering::Relaxed);
+            if m != u32::MAX {
+                libc::umask(m as libc::mode_t);
+            }
             Ok(())
         });
     }
@@ -174,20 +194,25 @@ impl Owned {
         self.child.try_wait().ok().flatten()
     }
 
+    /// Waits up to `timeout` for the child to exit on its own.
+    pub fn wait_within(&mut self, timeout: Duration) -> Option<ExitStatus> {
+        let until = Instant::now() + timeout;
+        loop {
+            if let Some(s) = self.try_wait() {
+                return Some(s);
+            }
+            if Instant::now() >= until {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
     /// Asks the group to end with `sig`, waits up to `grace`, then kills
     /// it. Returns the leader's exit status when it had one.
     pub fn stop(&mut self, sig: Sig, grace: Duration) -> Option<ExitStatus> {
         self.signal(sig);
-        let until = Instant::now() + grace;
-        let status = loop {
-            if let Some(s) = self.try_wait() {
-                break Some(s);
-            }
-            if Instant::now() >= until {
-                break None;
-            }
-            std::thread::sleep(Duration::from_millis(50));
-        };
+        let status = self.wait_within(grace);
         // Anything the leader started that is still in the group.
         self.signal(Sig::Kill);
         match status {
@@ -201,10 +226,7 @@ impl Owned {
     /// Waits up to `grace` for a child that is about to exit on its own,
     /// then ends the group.
     pub fn reap(mut self, grace: Duration) {
-        let until = Instant::now() + grace;
-        while self.try_wait().is_none() && Instant::now() < until {
-            std::thread::sleep(Duration::from_millis(50));
-        }
+        self.wait_within(grace);
     }
 }
 
@@ -373,8 +395,13 @@ mod win {
     }
 }
 
+/// The most [`output`] reads from a command.
+const OUTPUT_MAX: u64 = 16 << 20;
+
 /// Runs a short command to completion and returns its stdout, or `None` if
-/// it failed or took longer than `timeout`.
+/// it failed or took longer than `timeout`. Its output is read as it comes,
+/// so one that prints more than a pipe holds does not block on it, and one
+/// that leaves a child behind with the pipe open does not hold this up.
 pub fn output(program: &str, args: &[&str], timeout: Duration) -> Option<String> {
     let mut child = command(program)
         .args(args)
@@ -384,13 +411,22 @@ pub fn output(program: &str, args: &[&str], timeout: Duration) -> Option<String>
         .spawn()
         .ok()?;
     let until = Instant::now() + timeout;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let pipe = child.stdout.take()?;
+    std::thread::spawn(move || {
+        use std::io::Read;
+        let mut out = vec![];
+        let r = pipe.take(OUTPUT_MAX).read_to_end(&mut out);
+        let _ = tx.send(r.map(|_| out));
+    });
     loop {
         match child.try_wait() {
             Ok(Some(s)) => {
-                use std::io::Read;
-                let mut out = String::new();
-                child.stdout.take()?.read_to_string(&mut out).ok()?;
-                return s.success().then_some(out);
+                let left = until
+                    .saturating_duration_since(Instant::now())
+                    .max(Duration::from_millis(200));
+                let out = rx.recv_timeout(left).ok()?.ok()?;
+                return s.success().then(|| String::from_utf8(out).ok()).flatten();
             }
             Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(20)),
             _ => {
@@ -490,5 +526,23 @@ mod tests {
         );
         assert_eq!(output("false", &[], Duration::from_secs(2)), None);
         assert_eq!(output("sleep", &["5"], Duration::from_millis(100)), None);
+    }
+
+    #[test]
+    fn output_longer_than_a_pipe_holds() {
+        let out = output(
+            "sh",
+            &["-c", "head -c 300000 /dev/zero | tr '\\0' x"],
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        assert_eq!(out.len(), 300_000);
+    }
+
+    #[test]
+    fn a_child_left_behind_does_not_hold_the_timeout() {
+        let t = Instant::now();
+        output("sh", &["-c", "sleep 6 & echo hi"], Duration::from_secs(1));
+        assert!(t.elapsed() < Duration::from_secs(4), "{:?}", t.elapsed());
     }
 }
