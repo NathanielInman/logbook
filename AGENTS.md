@@ -66,6 +66,22 @@ SIGINT exercises chunking, marks, stop and crash recovery. Set
 under `gtk4-broadwayd` (`GDK_BACKEND=broadway`) to see the drawer without
 opening it on the desktop.
 
+## Before a release
+
+The tests' PipeWire graphs are made up and reviewers run with PipeWire pointed
+at nothing, so neither sees what a real machine has. 0.4.0 passed both and put
+three 85-character node names in the bar.
+
+- Build `--release` and run `scripts/live-check.sh` before tagging. It runs
+  the build beside the installed daemon on the real graph and fails when they
+  disagree on who has the mic. Not optional after a change to `mic.rs`,
+  `pw.rs`, `micwatch.rs`, `voxtype.rs` or `bar.rs`.
+- A fix for a review finding is new code no reviewer has read. One that widens
+  what counts (as a mic holder, a recorder, a meeting) gets a real sample
+  from this machine in its test, not only the made-up case it is for.
+- Keep the binaries an install replaces. If the lamp, `logbook status` or the
+  bar is wrong afterwards, put them back and restart first, then fix.
+
 ## Rules
 
 - Every child the daemon starts goes through `proc::spawn` (or
@@ -80,6 +96,8 @@ opening it on the desktop.
   stderr. Find the program with `paths::exe()`, not `current_exe()`.
 - Live state goes in `$XDG_RUNTIME_DIR`, never `/tmp`. Anything that must
   survive a reboot (the transcript queue) goes in the state dir.
+- Words in the bar that come from outside (an app's name) go through
+  `text::clip` before `escape`; the tooltip has them in full.
 - No polling. The ticker runs once a second only while something records,
   and Switchyard is asked about a transcript only while it holds one.
 - Recording folders keep `meeting-record.sh`'s layout so old meetings still
