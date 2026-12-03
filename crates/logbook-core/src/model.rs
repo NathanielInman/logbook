@@ -72,6 +72,10 @@ pub struct Meeting {
     pub marks: Vec<f64>,
     /// The input being recorded.
     pub source: String,
+    /// Stop was asked for and the recorder has not closed its file yet.
+    /// Until it has, the mic is open.
+    #[serde(default)]
+    pub stopping: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -123,6 +127,7 @@ pub enum JobState {
 
 /// A meeting waiting for, or getting, its transcript.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(default)]
 pub struct Job {
     pub dir: String,
     pub state: JobState,
@@ -139,6 +144,9 @@ pub struct Job {
     /// it holds the main line.
     pub behind: Option<String>,
     pub error: Option<String>,
+    /// When it was queued, Unix seconds: a transcript written after that is
+    /// this job's, whoever reported it.
+    pub queued_at: f64,
 }
 
 impl Job {
@@ -264,7 +272,11 @@ pub struct Snapshot {
     pub now: f64,
     pub lamp: Lamp,
     pub meeting: Option<Meeting>,
+    /// The screen capture being recorded.
     pub screen: Option<Screen>,
+    /// Captures in their loudness pass. The next one can record meanwhile.
+    #[serde(default)]
+    pub saving: Vec<Screen>,
     pub dictation: Dictation,
     /// Every app holding a microphone, Logbook's own included.
     pub mic: Vec<MicUser>,
@@ -283,6 +295,15 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    /// Whether `other` says the same thing at another moment.
+    pub fn same_but_for_now(&self, other: &Snapshot) -> bool {
+        // Cloning costs less than sending it to every drawer.
+        Snapshot {
+            now: other.now,
+            ..self.clone()
+        } == *other
+    }
+
     /// The apps other than Logbook and dictation that hold the mic.
     pub fn others(&self) -> impl Iterator<Item = &MicUser> {
         self.mic.iter().filter(|u| !u.ours && !u.dictation)
@@ -302,15 +323,11 @@ impl Snapshot {
 
 /// Which lamp a set of facts lights.
 pub fn lamp(s: &Snapshot) -> Lamp {
-    if s.meeting.is_some()
-        || s.screen
-            .as_ref()
-            .is_some_and(|x| x.phase == ScreenPhase::Recording)
-    {
+    if s.meeting.is_some() || s.screen.is_some() {
         Lamp::Recording
     } else if s.dictation == Dictation::Recording {
         Lamp::Dictating
-    } else if s.screen.is_some() || s.dictation == Dictation::Transcribing {
+    } else if !s.saving.is_empty() || s.dictation == Dictation::Transcribing {
         Lamp::Processing
     } else if s.pending_jobs() > 0 {
         Lamp::Transcribing
@@ -342,6 +359,50 @@ mod tests {
         assert_eq!(lamp(&s), Lamp::Dictating);
         s.meeting = Some(Meeting::default());
         assert_eq!(lamp(&s), Lamp::Recording);
+    }
+
+    #[test]
+    fn a_screen_capture_is_red_until_it_stops_and_amber_while_it_saves() {
+        let mut s = Snapshot {
+            screen: Some(Screen::default()),
+            ..Default::default()
+        };
+        assert_eq!(lamp(&s), Lamp::Recording);
+        s.saving.extend(s.screen.take());
+        assert_eq!(lamp(&s), Lamp::Processing);
+        // The next capture, while the first is saved.
+        s.screen = Some(Screen::default());
+        assert_eq!(lamp(&s), Lamp::Recording);
+    }
+
+    #[test]
+    fn a_stopping_meeting_still_has_the_mic() {
+        let s = Snapshot {
+            meeting: Some(Meeting {
+                stopping: true,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert_eq!(lamp(&s), Lamp::Recording);
+    }
+
+    #[test]
+    fn only_the_clock_moved() {
+        let a = Snapshot::default();
+        let mut b = Snapshot {
+            now: 5.0,
+            ..Default::default()
+        };
+        assert!(a.same_but_for_now(&b));
+        b.dnd_held = true;
+        assert!(!a.same_but_for_now(&b));
+    }
+
+    #[test]
+    fn a_job_from_another_version_still_reads() {
+        let j: Job = serde_json::from_str(r#"{"dir":"/m","state":"queued","new":1}"#).unwrap();
+        assert_eq!(j.dir, "/m");
     }
 
     #[test]

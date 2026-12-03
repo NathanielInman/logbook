@@ -16,11 +16,13 @@ for whatever you change.
   and the other platforms' mic holders (`mic.rs`), voxtype's state (`voxtype.rs`), Switchyard's snapshot
   (`yard.rs`), waybar's CSS (`waybar.rs`). No processes, no PipeWire, no
   GTK.
-- `logbook`: the daemon (`daemon.rs`), child ownership (`proc.rs`), meeting
+- `logbook`: the daemon (`daemon.rs`), the transcript queue's rules
+  (`queue.rs`, no processes), child ownership (`proc.rs`), meeting
   capture behind a `Recorder` (`capture.rs`: pw-record on Linux, cpal in
   `native.rs` on Windows and macOS), who has the mic (`micwatch.rs`: the
   PipeWire thread in `pw.rs`, `winmic.rs`, `macmic.rs`), the voxtype
-  watches on its state and history (`voxwatch.rs`, Linux only), the
+  watches on its state and history (`voxwatch.rs`) and the watch on the
+  config (`cfgwatch.rs`), both Linux only, the
   transcribe worker (`transcribe.rs`), the CLI and the waybar line.
 - `logbook-board`: the GTK4 layer-shell drawer. `anim.rs` and `stage.rs`
   came from Roundhouse's board by way of Tannoy.
@@ -31,6 +33,10 @@ for whatever you change.
 `cargo clippy --workspace --all-targets -- -D warnings`. The `pipewire`
 crate needs libpipewire's headers and libclang; the drawer needs
 gtk4-layer-shell. `.github/scripts/libraries.sh` is how CI gets them.
+
+`crates/logbook/tests/daemon.rs` runs the real daemon with made-up recorders,
+Switchyard and desktop tools. Change how recordings start, stop or survive
+and add the case there; it needs no desktop and touches nothing of yours.
 
 Parsers and planners are pure functions tested against plain data. Add a
 test with a real sample when you touch one.
@@ -66,8 +72,12 @@ opening it on the desktop.
   `proc::command` for short helpers): its own process group, a parent-death
   signal, and a clean signal mask. Never `Command::new` a long-lived child
   in the daemon.
-- Never block the state lock on a process: stop recorders, call swaync,
-  pactl or Switchyard outside it.
+- Never block the state lock on a process: start and stop recorders, call
+  swaync, pactl or Switchyard outside it.
+- A recording leaves the state, the lamp and `live.json` only once its
+  recorder has exited, and is in the queue by then.
+- Say things with `log!`, not `eprintln!`, which panics when nobody can read
+  stderr. Find the program with `paths::exe()`, not `current_exe()`.
 - Live state goes in `$XDG_RUNTIME_DIR`, never `/tmp`. Anything that must
   survive a reboot (the transcript queue) goes in the state dir.
 - No polling. The ticker runs once a second only while something records,

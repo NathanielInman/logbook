@@ -45,15 +45,33 @@ pub fn watch(send: impl Fn(Option<Seen>) + 'static) {
     crate::macmic::watch(send)
 }
 
-/// The apps holding a microphone. `ours` are Logbook's recorders' pids.
+/// The apps holding a microphone. `ours` are Logbook's recorders' pids;
+/// `dictating` is whether voxtype says it listens or types.
 #[cfg(target_os = "linux")]
-pub fn users(seen: &Seen, ours: &[u32], ignored: impl Fn(&str, &str) -> bool) -> Vec<MicUser> {
-    logbook_core::mic::users(&seen.nodes, &seen.links, &seen.client_pids, ours, ignored)
+pub fn users(
+    seen: &Seen,
+    ours: &[u32],
+    dictating: bool,
+    ignored: impl Fn(&str, &str) -> bool,
+) -> Vec<MicUser> {
+    logbook_core::mic::users(
+        &seen.nodes,
+        &seen.links,
+        &seen.client_pids,
+        ours,
+        dictating,
+        ignored,
+    )
 }
 
 /// The daemon records in its own process here, so it counts as ours.
 #[cfg(not(target_os = "linux"))]
-pub fn users(seen: &Seen, ours: &[u32], ignored: impl Fn(&str, &str) -> bool) -> Vec<MicUser> {
+pub fn users(
+    seen: &Seen,
+    ours: &[u32],
+    _dictating: bool,
+    ignored: impl Fn(&str, &str) -> bool,
+) -> Vec<MicUser> {
     let mut ours = ours.to_vec();
     ours.push(std::process::id());
     logbook_core::mic::holders(seen, &ours, ignored)

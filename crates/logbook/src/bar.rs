@@ -5,7 +5,7 @@
 //! state, so the bar's CSS colors it.
 
 use logbook_core::config::Config;
-use logbook_core::model::{Dictation, JobState, Lamp, ScreenPhase, Snapshot};
+use logbook_core::model::{Dictation, JobState, Lamp, Snapshot};
 use logbook_core::protocol::BarLine;
 use logbook_core::text::escape;
 use logbook_core::time::clock;
@@ -34,18 +34,20 @@ fn tooltip(s: &Snapshot) -> String {
             n => format!(" \u{b7} {n} marks"),
         };
         t.push(format!(
-            "Recording a meeting \u{b7} {} \u{b7} chunk {}{marks}",
+            "{} a meeting \u{b7} {} \u{b7} chunk {}{marks}",
+            if m.stopping { "Stopping" } else { "Recording" },
             clock(s.now - m.started),
             m.chunk
         ));
     }
     if let Some(x) = &s.screen {
-        t.push(match x.phase {
-            ScreenPhase::Recording => {
-                format!("Recording the screen \u{b7} {}", clock(s.now - x.started))
-            }
-            ScreenPhase::Processing => "Saving the screen capture (loudness pass)".into(),
-        });
+        t.push(format!(
+            "Recording the screen \u{b7} {}",
+            clock(s.now - x.started)
+        ));
+    }
+    if !s.saving.is_empty() {
+        t.push("Saving the screen capture (loudness pass)".into());
     }
     match s.dictation {
         Dictation::Recording => t.push("Dictating: release the key to type it".into()),
@@ -109,17 +111,14 @@ pub fn line(s: &Snapshot, cfg: &Config) -> BarLine {
             if s.meeting.is_some() {
                 class.push("meeting".into());
             }
-            if s.screen
-                .as_ref()
-                .is_some_and(|x| x.phase == ScreenPhase::Recording)
-            {
+            if s.screen.is_some() {
                 class.push("screen".into());
             }
             (text(&b.icon_rec, &clock(s.now - since)), class)
         }
         Lamp::Dictating => (text(&b.icon_dictate, "listening"), vec!["dictating".into()]),
         Lamp::Processing => {
-            let w = if s.screen.is_some() {
+            let w = if !s.saving.is_empty() {
                 "saving"
             } else {
                 "typing"
@@ -242,11 +241,23 @@ mod tests {
         let l = line(&with_lamp(s.clone()), &cfg);
         assert_eq!(l.text, "B queued");
         assert!(l.tooltip.contains("waiting for det33 build"));
+        s.saving.push(Screen::default());
+        assert_eq!(line(&with_lamp(s.clone()), &cfg).text, "B saving");
+        // The next capture, while the last one is saved.
         s.screen = Some(Screen {
-            phase: ScreenPhase::Processing,
+            started: s.now - 5.0,
             ..Default::default()
         });
-        assert_eq!(line(&with_lamp(s), &cfg).text, "B saving");
+        cfg.bar.icon_rec = "R".into();
+        let l = line(&with_lamp(s), &cfg);
+        assert_eq!(l.text, "R 00:00:05");
+        assert_eq!(l.class, ["recording", "screen"]);
+        assert!(l.tooltip.contains("Saving"));
+    }
+
+    #[test]
+    fn offline_is_not_a_lamp() {
+        assert_eq!(offline().class, ["offline"]);
     }
 
     #[test]

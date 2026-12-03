@@ -96,18 +96,49 @@ pub fn snapshot() -> Option<Snapshot> {
     call(r#"{"cmd":"snapshot"}"#).ok()?.snapshot
 }
 
-/// Asks Switchyard to run `id` with `params`. Its message ("already
-/// queued") comes back as an error, since nothing new was started.
-pub fn run(id: &str, params: &BTreeMap<String, String>) -> anyhow::Result<()> {
+/// What asking Switchyard for a run came to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Run {
+    /// The run is on its way.
+    Started,
+    /// The task is out already ("already building"), with this folder or
+    /// another: nothing started, ask again when it is done.
+    Busy(String),
+    /// Switchyard did not answer.
+    Silent,
+    /// Switchyard will not run it.
+    Refused(String),
+}
+
+/// Asks Switchyard to run `id` with `params`.
+pub fn run(id: &str, params: &BTreeMap<String, String>) -> Run {
     let line = serde_json::json!({"cmd": "run", "id": id, "params": params}).to_string();
-    let r = call(&line)?;
+    match call(&line) {
+        Ok(r) => outcome(r),
+        Err(_) => Run::Silent,
+    }
+}
+
+fn outcome(r: Reply) -> Run {
     if !r.ok {
-        anyhow::bail!(r.error.unwrap_or_else(|| "Switchyard said no".into()));
+        return Run::Refused(r.error.unwrap_or_else(|| "Switchyard said no".into()));
     }
     match r.message {
-        Some(m) if m.contains("already") => anyhow::bail!(m),
-        _ => Ok(()),
+        Some(m) if m.contains("already") => Run::Busy(m),
+        _ => Run::Started,
     }
+}
+
+/// A folder as the transcribe task takes it. Switchyard puts parameters
+/// into the step as they are, and the step has this one in single quotes,
+/// so a quote in the folder's name must not end them.
+pub fn dir_param(dir: &str) -> String {
+    quoted(dir, cfg!(windows))
+}
+
+/// What goes between single quotes for PowerShell, or a POSIX shell.
+fn quoted(s: &str, powershell: bool) -> String {
+    s.replace('\'', if powershell { "''" } else { r"'\''" })
 }
 
 /// Asks Switchyard to read its manifests again.
@@ -115,13 +146,24 @@ pub fn reload() -> bool {
     call(r#"{"cmd":"reload"}"#).is_ok_and(|r| r.ok)
 }
 
+/// The step that runs the worker. Switchyard runs it with bash, or with
+/// PowerShell on Windows, where a quoted program needs `&`.
+fn step(logbook: &str, powershell: bool) -> String {
+    let exe = quoted(logbook, powershell);
+    let call = if powershell { "& " } else { "" };
+    format!("{call}'{exe}' transcribe '{{dir}}'")
+}
+
 /// The task `logbook setup` writes to Switchyard's `tasks.d`.
 pub fn manifest(task: &str, logbook: &str) -> String {
+    // As TOML strings, quotes and all: a Windows path is full of escapes.
+    let step = toml::Value::from(step(logbook, cfg!(windows)));
+    let key = toml::Value::from(task);
     format!(
         "# Written by `logbook setup`. Logbook queues each finished meeting here,\n\
          # so a transcript waits for the main line like any heavy build.\n\
          \n\
-         [task.{task}]\n\
+         [task.{key}]\n\
          label = \"logbook transcribe\"\n\
          description = \"a meeting into transcript.md\"\n\
          dir = \"~\"\n\
@@ -129,7 +171,7 @@ pub fn manifest(task: &str, logbook: &str) -> String {
          heavy = true\n\
          shelf = true\n\
          notify = \"failure\"\n\
-         steps = [\"{logbook} transcribe '{{dir}}'\"]\n"
+         steps = [{step}]\n"
     )
 }
 
@@ -165,9 +207,59 @@ mod tests {
         let v: toml::Value = toml::from_str(&m).unwrap();
         let t = &v["task"]["logbook-transcribe"];
         assert_eq!(t["heavy"].as_bool(), Some(true));
+        let step = t["steps"][0].as_str().unwrap();
+        assert!(
+            step.ends_with("'/home/n/.local/bin/logbook' transcribe '{dir}'"),
+            "{step}"
+        );
+    }
+
+    #[test]
+    fn manifest_takes_any_path() {
+        for exe in [
+            r"C:\Users\n\bin\logbook.exe",
+            "/home/n/my bin/log\"book",
+            "/home/o'neil/logbook",
+        ] {
+            let m = manifest("logbook transcribe", exe);
+            let v: toml::Value = toml::from_str(&m).unwrap_or_else(|e| panic!("{e}: {m}"));
+            assert!(v["task"]["logbook transcribe"]["steps"][0].is_str());
+        }
         assert_eq!(
-            t["steps"][0].as_str(),
-            Some("/home/n/.local/bin/logbook transcribe '{dir}'")
+            step("/home/o'neil/logbook", false),
+            r"'/home/o'\''neil/logbook' transcribe '{dir}'"
+        );
+        assert_eq!(
+            step(r"C:\bin\logbook.exe", true),
+            r"& 'C:\bin\logbook.exe' transcribe '{dir}'"
+        );
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_folder_name_cannot_leave_its_quotes() {
+        let dir = "/tmp/it's $(touch /tmp/no) `no`";
+        let cmd = step("printf", false)
+            .replace(" transcribe", " %s")
+            .replace("{dir}", &dir_param(dir));
+        let out = std::process::Command::new("sh")
+            .args(["-c", &cmd])
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stdout), dir);
+    }
+
+    #[test]
+    fn what_a_run_came_to() {
+        let r = |s: &str| outcome(serde_json::from_str(s).unwrap());
+        assert_eq!(r(r#"{"ok":true,"message":"queued"}"#), Run::Started);
+        assert_eq!(
+            r(r#"{"ok":true,"message":"logbook transcribe is already building"}"#),
+            Run::Busy("logbook transcribe is already building".into())
+        );
+        assert_eq!(
+            r(r#"{"ok":false,"error":"no task x"}"#),
+            Run::Refused("no task x".into())
         );
     }
 }

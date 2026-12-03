@@ -111,7 +111,7 @@ impl Drop for Key {
 /// The apps recording now. Logbook itself has no pid in the store, so its
 /// own record gets the daemon's.
 fn read(store: &Key) -> Vec<Holder> {
-    let me = std::env::current_exe()
+    let me = logbook_core::paths::exe()
         .map(|p| p.display().to_string())
         .unwrap_or_default();
     let mut out = vec![];
@@ -144,7 +144,7 @@ fn read(store: &Key) -> Vec<Holder> {
 /// version 1903, or Wine) who has the mic stays unknown.
 pub fn watch(send: impl Fn(Option<Vec<Holder>>)) {
     let Some(store) = Key::open(HKEY_CURRENT_USER, STORE) else {
-        eprintln!("logbook: no microphone consent store; who has the mic stays unknown");
+        log!("no microphone consent store; who has the mic stays unknown");
         send(None);
         return;
     };

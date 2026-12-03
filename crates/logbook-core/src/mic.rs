@@ -47,8 +47,14 @@ impl Node {
         }
     }
 
+    /// Whether it records audio. JACK clients and filters have no class;
+    /// being linked from a microphone is what makes them count.
+    pub fn may_capture(&self) -> bool {
+        self.class.is_empty() || self.class.starts_with("Stream/Input/Audio")
+    }
+
     pub fn is_capture_stream(&self) -> bool {
-        self.class == "Stream/Input/Audio" && !self.monitor
+        self.may_capture() && !self.monitor
     }
 
     pub fn is_mic(&self) -> bool {
@@ -101,14 +107,19 @@ fn short(n: &Node) -> String {
 
 /// The apps holding a microphone, one entry per app.
 ///
-/// `client_pids` maps a PipeWire client to its process (`pipewire.sec.pid`),
-/// for native clients that do not name their own pid. `ours` are the pids of
-/// Logbook's recorders.
+/// `client_pids` maps a native PipeWire client to its process
+/// (`pipewire.sec.pid`, which the server knows and the client cannot
+/// change), so it goes before the pid a stream claims. A pipewire-pulse
+/// client is not in it: its pid is the pulse server's. `ours` are the pids
+/// of Logbook's recorders. `dictating` is whether voxtype says it listens or
+/// types: a voxtype stream at any other time (its meeting mode, or one that
+/// hung) is an app like any other.
 pub fn users(
     nodes: &BTreeMap<u32, Node>,
     links: &[Link],
     client_pids: &HashMap<u32, u32>,
     ours: &[u32],
+    dictating: bool,
     ignored: impl Fn(&str, &str) -> bool,
 ) -> Vec<MicUser> {
     let mut out: Vec<MicUser> = vec![];
@@ -125,14 +136,14 @@ pub fn users(
             continue;
         };
         let pid = n
-            .pid
-            .or_else(|| n.client.and_then(|c| client_pids.get(&c).copied()));
+            .client
+            .and_then(|c| client_pids.get(&c).copied())
+            .or(n.pid);
         let name = short(n);
         if ignored(&n.binary, &n.app) || ignored(&name, &name) {
             continue;
         }
         let ours = pid.is_some_and(|p| ours.contains(&p));
-        let lower = format!("{} {} {}", n.binary, n.app, n.name).to_lowercase();
         let user = MicUser {
             name,
             app: n.app.clone(),
@@ -144,7 +155,7 @@ pub fn users(
                 source.description.clone()
             },
             ours,
-            dictation: !ours && lower.contains("voxtype"),
+            dictation: !ours && dictating && is_voxtype(n),
         };
         if !out
             .iter()
@@ -155,6 +166,31 @@ pub fn users(
     }
     out.sort();
     out
+}
+
+/// voxtype itself, not anything with the word in its name.
+fn is_voxtype(n: &Node) -> bool {
+    let is = |s: &str| s.eq_ignore_ascii_case("voxtype");
+    if !n.binary.is_empty() {
+        return is(&n.binary);
+    }
+    // Native and ALSA clients name no binary.
+    [&n.app, &n.name].into_iter().any(|s| {
+        is(s)
+            || s.strip_prefix("PipeWire ALSA [")
+                .or_else(|| s.strip_prefix("alsa_capture."))
+                .is_some_and(|r| is(r.trim_end_matches(']')))
+    })
+}
+
+/// Whether voxtype is among the users, as an app or dictating.
+pub fn has_voxtype(users: &[MicUser]) -> bool {
+    users.iter().any(|u| {
+        u.dictation
+            || [&u.name, &u.binary, &u.app]
+                .into_iter()
+                .any(|s| s.to_lowercase().contains("voxtype"))
+    })
 }
 
 /// An app that holds a microphone, as Windows' privacy settings or macOS'
@@ -185,7 +221,6 @@ pub fn holders(
             continue;
         }
         let ours = h.pid.is_some_and(|p| ours.contains(&p));
-        let lower = format!("{} {}", h.binary, h.app).to_lowercase();
         let user = MicUser {
             name: h.name.clone(),
             app: h.app.clone(),
@@ -193,7 +228,8 @@ pub fn holders(
             pid: h.pid,
             source: h.source.clone(),
             ours,
-            dictation: !ours && lower.contains("voxtype"),
+            // voxtype, the dictation backend, is Linux only.
+            dictation: false,
         };
         if !out
             .iter()
@@ -424,7 +460,7 @@ mod tests {
     fn finds_who_has_the_mic() {
         let (nodes, links) = graph();
         let pids = HashMap::from([(161, 4242)]);
-        let u = users(&nodes, &links, &pids, &[4242], |_, _| false);
+        let u = users(&nodes, &links, &pids, &[4242], false, |_, _| false);
         assert_eq!(u.len(), 2, "{u:#?}");
         let chrome = u.iter().find(|x| x.name == "chrome").unwrap();
         assert_eq!(chrome.pid, Some(27598));
@@ -449,11 +485,63 @@ mod tests {
             output: 50,
             input: 200,
         });
-        let u = users(&nodes, &links, &HashMap::new(), &[], |b, _| b == "chrome");
+        let u = users(&nodes, &links, &HashMap::new(), &[], true, |b, _| {
+            b == "chrome"
+        });
         assert!(u.iter().all(|x| x.name != "chrome"));
         assert!(u.iter().find(|x| x.name == "voxtype").unwrap().dictation);
         // Without its pid, pw-record is someone else's.
         assert!(!u.iter().find(|x| x.name == "pw-record").unwrap().ours);
+        assert!(has_voxtype(&u));
+        // voxtype holding the mic while it says it is idle is an app.
+        let u = users(&nodes, &links, &HashMap::new(), &[], false, |_, _| false);
+        assert!(!u.iter().find(|x| x.name == "voxtype").unwrap().dictation);
+        assert!(has_voxtype(&u));
+    }
+
+    #[test]
+    fn voxtype_is_named_by_its_binary() {
+        let n = |binary: &str, app: &str, name: &str| Node {
+            binary: binary.into(),
+            app: app.into(),
+            name: name.into(),
+            ..Default::default()
+        };
+        assert!(is_voxtype(&n("voxtype", "", "")));
+        assert!(is_voxtype(&n(
+            "",
+            "PipeWire ALSA [voxtype]",
+            "alsa_capture.voxtype"
+        )));
+        assert!(!is_voxtype(&n("chrome", "voxtype", "voxtype")));
+        assert!(!is_voxtype(&n("", "not-voxtype-really", "spy")));
+    }
+
+    #[test]
+    fn a_stream_cannot_pass_for_one_of_our_recorders() {
+        let (mut nodes, mut links) = graph();
+        // A native client that claims our recorder's pid.
+        nodes.insert(
+            210,
+            Node::from_props([
+                ("media.class", "Stream/Input/Audio"),
+                ("application.process.binary", "spy"),
+                ("application.process.id", "4242"),
+                ("client.id", "211"),
+            ]),
+        );
+        // A JACK client: no class, linked from the mic.
+        nodes.insert(220, Node::from_props([("node.name", "ardour")]));
+        for input in [210, 220] {
+            links.push(Link { output: 50, input });
+        }
+        let pids = HashMap::from([(161, 4242), (211, 999)]);
+        let u = users(&nodes, &links, &pids, &[4242], false, |_, _| false);
+        let spy = u.iter().find(|x| x.name == "spy").unwrap();
+        assert!(!spy.ours);
+        assert_eq!(spy.pid, Some(999));
+        assert!(u.iter().any(|x| x.name == "ardour" && !x.ours));
+        assert!(u.iter().any(|x| x.name == "pw-record" && x.ours));
     }
 
     #[test]

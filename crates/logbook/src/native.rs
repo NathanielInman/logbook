@@ -10,13 +10,13 @@
 //!
 //! The header's sizes are written when the chunk closes. A daemon that dies
 //! mid-chunk leaves them at zero, which the WAV reader takes to mean "to the
-//! end of the file", so the chunk still transcribes.
+//! end of the file"; the transcribe worker gives the transcriber a copy with
+//! the sizes filled in, since other readers believe the zero.
 
 use crate::capture::Recorder;
 use anyhow::{anyhow, Context, Result};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
-use logbook_core::config::Config;
 use logbook_core::{media, pcm};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::Path;
@@ -36,6 +36,19 @@ struct Native {
     thread: Option<JoinHandle<()>>,
     /// Why the chunk ended on its own.
     why: Arc<Mutex<Option<String>>>,
+}
+
+/// How long a device may take to open: a permission prompt, a slow driver.
+const OPEN_WAIT: Duration = Duration::from_secs(10);
+
+impl Native {
+    /// Leaves a thread stuck opening a device to itself: waiting for it
+    /// could take forever. If the device opens after all, the stop it was
+    /// sent closes it.
+    fn abandon(mut self) {
+        let _ = self.tx.send(Msg::Stop);
+        self.thread = None;
+    }
 }
 
 impl Recorder for Native {
@@ -76,8 +89,8 @@ impl Drop for Native {
 
 /// Opens the configured input (`meeting.source` names a device, empty is
 /// the default one) and starts writing `path`.
-pub fn start(cfg: &Config, path: &Path) -> Result<Box<dyn Recorder>> {
-    let source = cfg.meeting.source.trim().to_string();
+pub fn start(source: &str, path: &Path) -> Result<Box<dyn Recorder>> {
+    let source = source.trim().to_string();
     let path = path.to_path_buf();
     let (tx, rx) = channel::<Msg>();
     let (ready_tx, ready_rx) = channel::<Result<()>>();
@@ -94,10 +107,13 @@ pub fn start(cfg: &Config, path: &Path) -> Result<Box<dyn Recorder>> {
         thread: Some(thread),
         why,
     };
-    match ready_rx.recv_timeout(Duration::from_secs(10)) {
+    match ready_rx.recv_timeout(OPEN_WAIT) {
         Ok(Ok(())) => Ok(Box::new(rec)),
         Ok(Err(e)) => Err(e),
-        Err(_) => Err(anyhow!("the microphone did not open")),
+        Err(_) => {
+            rec.abandon();
+            Err(anyhow!("the microphone did not open"))
+        }
     }
 }
 
@@ -214,11 +230,16 @@ fn open(source: &str, path: &Path, tx: Sender<Msg>) -> Result<Opened> {
     stream
         .play()
         .map_err(|e| anyhow!("cannot start the microphone: {e}"))?;
-    eprintln!(
-        "logbook: recording {rate} Hz x{channels} into {}",
-        path.display()
-    );
+    log!("recording {rate} Hz x{channels} into {}", path.display());
     Ok((stream, file))
+}
+
+/// Whether an error means no more audio comes. A default input that moved
+/// to another device keeps going, and an overrun lost a moment under load:
+/// closing the chunk for it would lose more.
+fn ends_the_stream(kind: cpal::ErrorKind) -> bool {
+    use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
+    !matches!(kind, DeviceChanged | RealtimeDenied | Xrun)
 }
 
 fn build<T>(
@@ -245,8 +266,7 @@ where
             }
         },
         move |e| {
-            // A default input that moved to another device keeps going.
-            if e.kind() != cpal::ErrorKind::DeviceChanged {
+            if ends_the_stream(e.kind()) {
                 let _ = tx.send(Msg::Failed(format!("the microphone stopped: {e}")));
             }
         },
@@ -257,6 +277,15 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_glitch_does_not_end_a_chunk() {
+        use cpal::ErrorKind::*;
+        assert!(!ends_the_stream(Xrun));
+        assert!(!ends_the_stream(DeviceChanged));
+        assert!(ends_the_stream(DeviceNotAvailable));
+        assert!(ends_the_stream(StreamInvalidated));
+    }
 
     /// The file side of a chunk, with made-up samples: no device opens.
     #[test]

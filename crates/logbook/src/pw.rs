@@ -51,6 +51,12 @@ fn as_refs(v: &[(String, String)]) -> impl Iterator<Item = (&str, &str)> {
     v.iter().map(|(k, v)| (k.as_str(), v.as_str()))
 }
 
+/// Whether a process is PipeWire's pulse server.
+fn is_pulse(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .is_ok_and(|c| c.trim_end() == "pipewire-pulse")
+}
+
 /// Connects and follows the graph until PipeWire goes away. `send` gets
 /// the graph after each change, and `None` when the connection is lost.
 fn session(send: &Rc<dyn Fn(Option<Graph>)>) -> Result<(), pw::Error> {
@@ -71,7 +77,7 @@ fn session(send: &Rc<dyn Fn(Option<Graph>)>) -> Result<(), pw::Error> {
         .add_listener_local()
         .error(move |id, _seq, _res, message| {
             if id == pw::core::PW_ID_CORE {
-                eprintln!("logbook: pipewire: {message}");
+                log!("pipewire: {message}");
                 if let Some(ml) = ml.upgrade() {
                     ml.quit();
                 }
@@ -94,7 +100,7 @@ fn session(send: &Rc<dyn Fn(Option<Graph>)>) -> Result<(), pw::Error> {
             match obj.type_ {
                 ObjectType::Node => {
                     let node = Node::from_props(as_refs(&kv));
-                    let capture = node.class == "Stream/Input/Audio";
+                    let capture = node.may_capture();
                     live_add.borrow_mut().nodes.insert(obj.id, node);
                     if capture {
                         if let Some(reg) = reg_weak.upgrade() {
@@ -127,7 +133,13 @@ fn session(send: &Rc<dyn Fn(Option<Graph>)>) -> Result<(), pw::Error> {
                     }
                 }
                 ObjectType::Client => {
-                    if let Some(pid) = props.get("pipewire.sec.pid").and_then(|p| p.parse().ok()) {
+                    // The pulse server's clients all have its pid; their
+                    // streams name the process behind them instead.
+                    if let Some(pid) = props
+                        .get("pipewire.sec.pid")
+                        .and_then(|p| p.parse().ok())
+                        .filter(|pid| !is_pulse(*pid))
+                    {
                         live_add.borrow_mut().clients.insert(obj.id, pid);
                     }
                 }
@@ -159,7 +171,7 @@ pub fn watch(send: impl Fn(Option<Graph>) + 'static) {
     loop {
         match session(&send) {
             Ok(()) => wait = Duration::from_secs(2),
-            Err(e) => eprintln!("logbook: pipewire: {e}"),
+            Err(e) => log!("pipewire: {e}"),
         }
         send(None);
         std::thread::sleep(wait);

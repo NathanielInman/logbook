@@ -7,7 +7,6 @@
 //! file it was given.
 
 use anyhow::Result;
-use logbook_core::config::Config;
 use std::path::Path;
 
 /// A recorder writing one chunk.
@@ -23,15 +22,17 @@ pub trait Recorder: Send {
     fn name(&self) -> &'static str;
 }
 
-/// Starts recording the configured input into `path`.
+/// Starts recording `source` (empty is the default input) into `path`. May
+/// take seconds where the daemon opens the device itself, so never call it
+/// with the state locked.
 #[cfg(target_os = "linux")]
-pub fn start(cfg: &Config, path: &Path) -> Result<Box<dyn Recorder>> {
-    pipewire::start(cfg, path)
+pub fn start(source: &str, path: &Path) -> Result<Box<dyn Recorder>> {
+    pipewire::start(source, path)
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn start(cfg: &Config, path: &Path) -> Result<Box<dyn Recorder>> {
-    crate::native::start(cfg, path)
+pub fn start(source: &str, path: &Path) -> Result<Box<dyn Recorder>> {
+    crate::native::start(source, path)
 }
 
 #[cfg(target_os = "linux")]
@@ -39,7 +40,6 @@ mod pipewire {
     use super::Recorder;
     use crate::proc::{self, Owned, Sig};
     use anyhow::Result;
-    use logbook_core::config::Config;
     use std::path::Path;
     use std::process::{Command, Stdio};
     use std::time::Duration;
@@ -64,11 +64,11 @@ mod pipewire {
         }
     }
 
-    pub fn start(cfg: &Config, path: &Path) -> Result<Box<dyn Recorder>> {
+    pub fn start(source: &str, path: &Path) -> Result<Box<dyn Recorder>> {
         let mut cmd = Command::new("pw-record");
         cmd.args(["--rate", "16000", "--channels", "1", "--format", "s16"]);
-        if !cfg.meeting.source.trim().is_empty() {
-            cmd.args(["--target", cfg.meeting.source.trim()]);
+        if !source.trim().is_empty() {
+            cmd.args(["--target", source.trim()]);
         }
         cmd.arg(path)
             .stdin(Stdio::null())

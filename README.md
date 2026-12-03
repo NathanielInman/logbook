@@ -45,6 +45,7 @@ and three bar icons became one daemon and one lamp:
 - **Stop really stops.** The daemon owns every recorder as a child in its own
   process group. Stop ends the whole group, and so does the daemon exiting.
   Kill the daemon with `-9` and the kernel still takes its recorders down.
+  Log out or restart it mid-meeting and the transcript still gets made.
   Live state lives in `$XDG_RUNTIME_DIR`, which a reboot clears.
 - **The lamp watches PipeWire.** It also lights when Zoom, Chrome or anything
   else has your mic open, and the drawer says who. Streams that record what
@@ -66,8 +67,10 @@ and three bar icons became one daemon and one lamp:
   voxtype stays the backend: Logbook asks `voxtype history` and never
   touches its files.
 - **No polling.** PipeWire's registry, voxtype's state file and history
-  folder (inotify) and the recorders report their own changes. The clock ticks once a second only
-  while something records.
+  folder, your config (inotify) and the recorders report their own changes.
+  The clock ticks once a second only while something records.
+- **Yours alone.** Meetings, captures and transcripts are written readable
+  by you and nobody else, and nothing of them goes through `/tmp`.
 
 ## The lamp
 

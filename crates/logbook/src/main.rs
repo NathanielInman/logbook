@@ -1,7 +1,19 @@
 //! `logbook`: the Logbook daemon, CLI and waybar module.
 
+/// Says something on stderr. Unlike `eprintln!` it does not panic when
+/// nobody can read it (a closed terminal, a full disk under the log): the
+/// daemon must still stop its recorders then.
+macro_rules! log {
+    ($($t:tt)*) => {{
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stderr(), "logbook: {}", format_args!($($t)*));
+    }};
+}
+
 mod bar;
 mod capture;
+#[cfg(target_os = "linux")]
+mod cfgwatch;
 mod cli;
 mod daemon;
 #[cfg(target_os = "macos")]
@@ -12,6 +24,7 @@ mod native;
 mod proc;
 #[cfg(target_os = "linux")]
 mod pw;
+mod queue;
 mod transcribe;
 #[cfg(target_os = "linux")]
 mod voxwatch;

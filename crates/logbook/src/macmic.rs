@@ -119,7 +119,9 @@ pub fn watch(send: impl Fn(Option<Vec<Holder>>)) {
     let data = Box::into_raw(Box::new(tx)) as *mut c_void;
     let system = kAudioObjectSystemObject as AudioObjectID;
     if !listen(system, kAudioHardwarePropertyProcessObjectList, data) {
-        eprintln!("logbook: Core Audio has no process list (macOS 14 or newer has); who has the mic stays unknown");
+        log!(
+            "Core Audio has no process list (macOS 14 or newer has); who has the mic stays unknown"
+        );
         send(None);
         return;
     }

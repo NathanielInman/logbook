@@ -9,7 +9,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::time::Duration;
 
-struct Fd(i32);
+pub struct Fd(pub i32);
 
 impl Drop for Fd {
     fn drop(&mut self) {
@@ -21,7 +21,7 @@ impl Drop for Fd {
     }
 }
 
-fn add_watch(fd: i32, path: &Path, mask: u32) -> i32 {
+pub fn add_watch(fd: i32, path: &Path, mask: u32) -> i32 {
     let Ok(c) = CString::new(path.as_os_str().as_bytes()) else {
         return -1;
     };
@@ -54,7 +54,7 @@ pub fn watch(send: impl Fn(Dictation)) {
     loop {
         let ino = Fd(unsafe { libc::inotify_init1(libc::IN_NONBLOCK | libc::IN_CLOEXEC) });
         if ino.0 < 0 {
-            eprintln!("logbook: inotify: {}", std::io::Error::last_os_error());
+            log!("inotify: {}", std::io::Error::last_os_error());
             std::thread::sleep(Duration::from_secs(30));
             continue;
         }
@@ -133,6 +133,19 @@ fn events(buf: &[u8]) -> Vec<(i32, u32, String)> {
     out
 }
 
+/// Everything inotify has queued.
+pub fn read_events(fd: i32) -> Vec<(i32, u32, String)> {
+    let mut out = vec![];
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len()) };
+        if n <= 0 {
+            return out;
+        }
+        out.extend(events(&buf[..n as usize]));
+    }
+}
+
 /// What a batch of events means for the history folder.
 #[derive(Default)]
 struct Seen {
@@ -142,28 +155,21 @@ struct Seen {
 }
 
 fn classify(fd: i32, dir_wd: i32, up_wd: i32, next: &str, seen: &mut Seen) -> bool {
-    let mut buf = [0u8; 8192];
-    let mut any = false;
-    loop {
-        let n = unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len()) };
-        if n <= 0 {
-            return any;
-        }
-        any = true;
-        for (wd, mask, name) in events(&buf[..n as usize]) {
-            if wd == dir_wd && dir_wd >= 0 {
-                if mask & (libc::IN_DELETE_SELF | libc::IN_MOVE_SELF | libc::IN_IGNORED) != 0 {
-                    seen.rewatch = true;
-                    seen.changed = true;
-                } else if logbook_core::voxtype::is_day_file(&name) {
-                    seen.changed = true;
-                }
-            } else if wd == up_wd && up_wd >= 0 && name == next {
+    let all = read_events(fd);
+    for (wd, mask, name) in &all {
+        if *wd == dir_wd && dir_wd >= 0 {
+            if mask & (libc::IN_DELETE_SELF | libc::IN_MOVE_SELF | libc::IN_IGNORED) != 0 {
                 seen.rewatch = true;
                 seen.changed = true;
+            } else if logbook_core::voxtype::is_day_file(name) {
+                seen.changed = true;
             }
+        } else if *wd == up_wd && up_wd >= 0 && name == next {
+            seen.rewatch = true;
+            seen.changed = true;
         }
     }
+    !all.is_empty()
 }
 
 /// Calls `send` whenever voxtype's history changes: a day file written,
@@ -177,7 +183,7 @@ pub fn watch_history(send: impl Fn()) {
     loop {
         let ino = Fd(unsafe { libc::inotify_init1(libc::IN_NONBLOCK | libc::IN_CLOEXEC) });
         if ino.0 < 0 {
-            eprintln!("logbook: inotify: {}", std::io::Error::last_os_error());
+            log!("inotify: {}", std::io::Error::last_os_error());
             std::thread::sleep(Duration::from_secs(30));
             continue;
         }
