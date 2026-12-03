@@ -450,7 +450,7 @@ icon_mic = "󰍬"        # another app has the mic
 icon_rec = "󰑊"        # Logbook records
 icon_dictate = "󰍬"
 icon_busy = "󰔟"       # saving or transcribing
-show_app = true       # name the app holding the mic
+show_app = true       # name the app holding the mic (24 characters at most)
 namespace = "waybar"  # layer-shell namespace of the bar
 
 [meeting]

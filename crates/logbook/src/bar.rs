@@ -7,7 +7,7 @@
 use logbook_core::config::Config;
 use logbook_core::model::{Dictation, JobState, Lamp, Snapshot};
 use logbook_core::protocol::BarLine;
-use logbook_core::text::escape;
+use logbook_core::text::{clip, escape};
 use logbook_core::time::clock;
 
 fn text(icon: &str, words: &str) -> String {
@@ -18,11 +18,16 @@ fn text(icon: &str, words: &str) -> String {
     }
 }
 
+/// The longest the bar's words may be, in characters. An app chooses its own
+/// name, and waybar widens past the edge of the screen to fit what it is
+/// given; the tooltip has the names in full.
+const WORDS: usize = 24;
+
 /// Names the apps holding the mic: `chrome`, `chrome, zoom`.
 fn others(s: &Snapshot) -> String {
     let mut v: Vec<&str> = s.others().map(|u| u.name.as_str()).collect();
     v.dedup();
-    v.join(", ")
+    clip(&v.join(", "), WORDS)
 }
 
 fn tooltip(s: &Snapshot) -> String {
@@ -258,6 +263,29 @@ mod tests {
     #[test]
     fn offline_is_not_a_lamp() {
         assert_eq!(offline().class, ["offline"]);
+    }
+
+    /// 0.4.0 put three 85-character node names in the bar and pushed
+    /// everything else off it.
+    #[test]
+    fn long_names_do_not_widen_the_bar() {
+        let mut s = snap();
+        let name = "alsa_input.usb-Focusrite_Scarlett_Solo_4th_Gen-00.HiFi__Mic1__source.split";
+        for n in [name.to_string(), format!("{name}2"), "<".repeat(90)] {
+            s.mic.push(MicUser {
+                name: n,
+                ..Default::default()
+            });
+        }
+        let mut cfg = Config::default();
+        cfg.bar.icon_mic = "M".into();
+        let l = line(&with_lamp(s.clone()), &cfg);
+        assert_eq!(l.text, "M alsa_input.usb-Focusrit\u{2026}");
+        assert!(l.tooltip.contains(name));
+        // Cut before it is escaped: no half entity.
+        s.mic.drain(..2);
+        let l = line(&with_lamp(s), &cfg);
+        assert_eq!(l.text, format!("M {}\u{2026}", "&lt;".repeat(23)));
     }
 
     #[test]
