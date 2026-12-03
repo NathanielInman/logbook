@@ -191,15 +191,34 @@ impl Default for ThemeConfig {
 
 impl Config {
     /// Reads the config file. A broken file gives the defaults and the
-    /// error, so the daemon keeps running and can say what is wrong.
+    /// error, so a program starting up can run and say what is wrong.
     pub fn load() -> (Config, Option<String>) {
-        let path = crate::paths::config_file();
-        match std::fs::read_to_string(&path) {
-            Ok(text) => match Config::parse(&text) {
-                Ok(c) => (c, None),
-                Err(e) => (Config::default(), Some(e)),
-            },
-            Err(_) => (Config::default(), None),
+        match Config::read() {
+            Ok(c) => (c, None),
+            Err(e) => (Config::default(), Some(e)),
+        }
+    }
+
+    /// Reads the config file again for a program that has one already: a
+    /// broken file keeps `last`, so a typo saved during a meeting changes
+    /// nothing about it.
+    pub fn reload(last: &Config) -> (Config, Option<String>) {
+        match Config::read() {
+            Ok(c) => (c, None),
+            Err(e) => (last.clone(), Some(e)),
+        }
+    }
+
+    /// No file is the defaults; one that cannot be read or parsed is not.
+    fn read() -> Result<Config, String> {
+        Config::read_from(&crate::paths::config_file())
+    }
+
+    fn read_from(path: &std::path::Path) -> Result<Config, String> {
+        match std::fs::read_to_string(path) {
+            Ok(text) => Config::parse(&text),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Config::default()),
+            Err(e) => Err(format!("{}: {e}", crate::paths::tilde(path))),
         }
     }
 
@@ -237,6 +256,18 @@ mod tests {
     #[test]
     fn empty_file_is_the_defaults() {
         assert_eq!(Config::parse("").unwrap(), Config::default());
+    }
+
+    #[test]
+    fn no_file_is_the_defaults_and_an_unreadable_one_is_an_error() {
+        let p = std::env::temp_dir().join(format!("logbook-cfg-{}.toml", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        assert_eq!(Config::read_from(&p).unwrap(), Config::default());
+        std::fs::write(&p, b"[meeting]\nsource = \"\xff\"\n").unwrap();
+        assert!(Config::read_from(&p).is_err());
+        std::fs::write(&p, "[meeting\n").unwrap();
+        assert!(Config::read_from(&p).is_err());
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]
