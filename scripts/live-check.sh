@@ -19,6 +19,16 @@ for tool in jq timeout; do
   command -v "$tool" >/dev/null || { err "$tool is not installed"; exit 1; }
 done
 [[ -x $bin ]] || { err "$bin is not built"; exit 1; }
+# A build that predates the code says nothing about it. A binary named on the
+# command line (an old release, the installed one) is taken as it is.
+if (($# == 0)); then
+  newer="$(find "$root/crates" "$root/Cargo.toml" "$root/Cargo.lock" -type f -newer "$bin" -print -quit)"
+  if [[ -n $newer ]]; then
+    err "$bin is older than ${newer#"$root"/}; build it first"
+    exit 1
+  fi
+fi
+echo "checking $("$bin" --version) ($bin)"
 
 # The socket's path has to be short.
 base="${XDG_RUNTIME_DIR:?}"
@@ -41,17 +51,17 @@ dir = "$work/screen"
 dnd = false
 C
 
-mine() {
-  LOGBOOK_RUNTIME_DIR="$work/run" LOGBOOK_STATE_DIR="$work/state" \
-    LOGBOOK_CONFIG_DIR="$work/cfg" "$@"
-}
-mine "$bin" daemon >"$work/log" 2>&1 &
+mine=(env LOGBOOK_RUNTIME_DIR="$work/run" LOGBOOK_STATE_DIR="$work/state"
+  LOGBOOK_CONFIG_DIR="$work/cfg")
+# env becomes the daemon, so pid is the daemon's own. A function here would
+# leave a shell in between, and killing that leaves the daemon running.
+"${mine[@]}" "$bin" daemon >"$work/log" 2>&1 &
 pid=$!
 
 # Ready when it has heard from PipeWire.
 new=""
 for _ in {1..50}; do
-  new="$(mine timeout 2 "$bin" status --json 2>/dev/null)"
+  new="$("${mine[@]}" timeout 2 "$bin" status --json 2>/dev/null)"
   [[ "$(jq -r .mic_known <<<"${new:-null}" 2>/dev/null)" == true ]] && break
   new=""
   sleep 0.1
@@ -62,8 +72,8 @@ if [[ -z $new ]]; then
   exit 1
 fi
 sleep 1 # links come after nodes
-new="$(mine timeout 2 "$bin" status --json)"
-bar="$(mine timeout -k 1 2 "$bin" bar </dev/null 2>/dev/null | sed -n 1p)"
+new="$("${mine[@]}" timeout 2 "$bin" status --json)"
+bar="$("${mine[@]}" timeout -k 1 2 "$bin" bar </dev/null 2>/dev/null | sed -n 1p)"
 text="$(jq -r .text <<<"$bar")" || { err "the bar line is not JSON: $bar"; exit 1; }
 echo "bar: $text"
 ((${#text} <= max)) || err "the bar's text is ${#text} characters (at most $max): $text"
