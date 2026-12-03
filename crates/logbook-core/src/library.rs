@@ -15,7 +15,7 @@ pub const OLD_TRANSCRIPT: &str = "transcript.txt";
 /// One mark in `marks.json`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Mark {
-    /// Seconds from the start of the meeting.
+    /// Seconds of audio from the start of the meeting.
     pub at: f64,
 }
 
@@ -54,6 +54,27 @@ pub fn write_marks(dir: &Path, marks: &[f64]) -> std::io::Result<()> {
     let tmp = dir.join(".marks.json.tmp");
     std::fs::write(&tmp, body + "\n")?;
     std::fs::rename(tmp, dir.join(MARKS))
+}
+
+/// Seconds of audio in a meeting so far. While it records this is where
+/// the audio is, whatever the wall clock did: a suspend, a clock step or a
+/// gap between recorders moves the clock and not the audio.
+pub fn audio_secs(dir: &Path) -> f64 {
+    chunks(dir)
+        .iter()
+        .filter_map(|c| crate::media::read_wav(c))
+        .map(|w| w.secs())
+        .sum()
+}
+
+/// Whether a file was written after `t`, Unix seconds.
+pub fn written_since(path: &Path, t: f64) -> bool {
+    std::fs::metadata(path)
+        .ok()
+        .filter(|m| m.len() > 0)
+        .and_then(|m| m.modified().ok())
+        .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
+        .is_some_and(|d| d.as_secs_f64() > t)
 }
 
 /// The transcript of a meeting, new name first.
@@ -114,14 +135,18 @@ pub fn screen(path: &Path) -> Option<Recording> {
 /// `skip` names what is being recorded right now.
 pub fn scan(meetings: &Path, screens: &Path, limit: usize, skip: &[&str]) -> Vec<Recording> {
     let mut out = vec![];
-    let names = |dir: &Path, want_dir: bool| -> Vec<PathBuf> {
+    // Only names that are recordings' count toward the limit: `screen.dir`
+    // is usually `~/Videos`, full of other files.
+    let names = |dir: &Path, want_dir: bool, ours: fn(&str) -> bool| -> Vec<PathBuf> {
         let Ok(rd) = std::fs::read_dir(dir) else {
             return vec![];
         };
         let mut v: Vec<PathBuf> = rd
             .flatten()
-            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir() == want_dir))
+            .filter(|e| e.file_name().to_str().is_some_and(ours))
             .map(|e| e.path())
+            // Through symlinks: a recording may be linked in.
+            .filter(|p| p.is_dir() == want_dir)
             .filter(|p| !skip.contains(&p.to_string_lossy().as_ref()))
             .collect();
         // The names sort by time, so only the newest need reading.
@@ -130,8 +155,12 @@ pub fn scan(meetings: &Path, screens: &Path, limit: usize, skip: &[&str]) -> Vec
         v.truncate(limit);
         v
     };
-    let m = names(meetings, true);
-    let s = names(screens, false);
+    let m = names(meetings, true, |n| {
+        crate::time::parse_meeting_name(n).is_some()
+    });
+    let s = names(screens, false, |n| {
+        crate::time::parse_screen_name(n).is_some()
+    });
     for d in m {
         if let Some(r) = meeting(&d).filter(|r| r.chunks > 0) {
             out.push(r);
@@ -209,6 +238,15 @@ mod tests {
         let skipped = scan(&meetings, &screens, 10, &[m2s.as_str()]);
         assert_eq!(skipped.len(), 2);
         assert_eq!(scan(&meetings, &screens, 1, &[]).len(), 1);
+
+        // Other files do not push recordings off the list, and no name
+        // breaks it.
+        for i in 0..5 {
+            std::fs::write(screens.join(format!("vlog-{i}.mp4")), b"x").unwrap();
+            std::fs::create_dir_all(meetings.join(format!("trip-{i}"))).unwrap();
+        }
+        std::fs::write(screens.join("recording-\u{e9}t\u{e9} 25-finale.mp4"), b"x").unwrap();
+        assert_eq!(scan(&meetings, &screens, 3, &[]).len(), 3);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

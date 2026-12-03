@@ -195,13 +195,15 @@ pub fn parse_screen_name(name: &str) -> Option<Local> {
     if date.len() != 8 || time.len() != 6 {
         return None;
     }
+    // `get`, not slices: any file may be called `recording-*.mp4`, and a
+    // letter of more than one byte would split.
     Some(Local {
-        year: num(&date[0..4])? as i32,
-        month: num(&date[4..6])?,
-        day: num(&date[6..8])?,
-        hour: num(&time[0..2])?,
-        min: num(&time[2..4])?,
-        sec: num(&time[4..6])?,
+        year: num(date.get(0..4)?)? as i32,
+        month: num(date.get(4..6)?)?,
+        day: num(date.get(6..8)?)?,
+        hour: num(time.get(0..2)?)?,
+        min: num(time.get(2..4)?)?,
+        sec: num(time.get(4..6)?)?,
     })
 }
 

@@ -17,6 +17,9 @@ pub struct Wav {
     /// records (or after a crash) the header says 0 or too much, so this
     /// is taken from the file size instead.
     pub data_len: u64,
+    /// The header says how many bytes of samples there are. Other readers
+    /// believe the header: to them a file without it is silent.
+    pub sized: bool,
 }
 
 impl Wav {
@@ -57,17 +60,15 @@ pub fn parse_wav(head: &[u8], file_len: u64) -> Option<Wav> {
             let (channels, rate, bits) = fmt?;
             let data_at = body as u64;
             let on_disk = file_len.saturating_sub(data_at);
-            let data_len = if size == 0 || size == u32::MAX as u64 || size > on_disk {
-                on_disk
-            } else {
-                size
-            };
+            let sized = size != 0 && size != u32::MAX as u64 && size <= on_disk;
+            let data_len = if sized { size } else { on_disk };
             let w = Wav {
                 rate,
                 channels,
                 bits,
                 data_at,
                 data_len,
+                sized,
             };
             let block = w.block();
             return Some(Wav {
@@ -107,6 +108,18 @@ pub fn wav_header(rate: u32, channels: u16, bits: u16, data_len: u32) -> Vec<u8>
     h
 }
 
+/// Creates a file only the user can read: it holds what was said.
+fn private_file(path: &Path) -> std::io::Result<std::fs::File> {
+    let mut o = std::fs::OpenOptions::new();
+    o.create(true).write(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        o.mode(0o600);
+    }
+    o.open(path)
+}
+
 /// Copies `from..to` seconds of a WAV into a new file with a clean header.
 pub fn slice_wav(src: &Path, from: f64, to: f64, dst: &Path) -> Result<()> {
     let w = read_wav(src).ok_or_else(|| anyhow!("{} is not a WAV file", src.display()))?;
@@ -120,7 +133,7 @@ pub fn slice_wav(src: &Path, from: f64, to: f64, dst: &Path) -> Result<()> {
     let len = b.saturating_sub(a);
     let mut f = std::fs::File::open(src)?;
     f.seek(SeekFrom::Start(w.data_at + a))?;
-    let mut out = std::fs::File::create(dst)?;
+    let mut out = private_file(dst)?;
     out.write_all(&wav_header(w.rate, w.channels, w.bits, len as u32))?;
     std::io::copy(&mut f.take(len), &mut out)?;
     Ok(())
@@ -205,7 +218,8 @@ fn find_box<'a>(mut data: &'a [u8], path: &[&[u8; 4]]) -> Option<&'a [u8]> {
             if size < head as u64 {
                 return None;
             }
-            let end = (at as u64 + size).min(data.len() as u64) as usize;
+            // A size that runs past the box around it (or past u64) ends there.
+            let end = (at as u64).saturating_add(size).min(data.len() as u64) as usize;
             if kind == *want {
                 found = Some(&data[at + head..end]);
                 break;
@@ -240,7 +254,7 @@ pub fn read_mp4(path: &Path) -> Option<f64> {
             return None;
         }
         if &h[4..8] == b"moov" {
-            if size > 64 << 20 {
+            if size > 64 << 20 || size > len - at {
                 return None;
             }
             f.seek(SeekFrom::Start(at)).ok()?;
@@ -248,7 +262,8 @@ pub fn read_mp4(path: &Path) -> Option<f64> {
             f.read_exact(&mut buf).ok()?;
             return parse_mp4(&buf);
         }
-        at += size;
+        // Corrupt or hostile: a size past the end leaves nothing to read.
+        at = at.checked_add(size)?;
     }
     None
 }
@@ -286,6 +301,10 @@ mod tests {
         let w = parse_wav(&f, f.len() as u64).unwrap();
         assert_eq!(w.data_len, 32000);
         assert_eq!(w.secs(), 1.0);
+        assert!(!w.sized);
+        let mut f = wav_header(16000, 1, 16, 32000);
+        f.extend(std::iter::repeat_n(0u8, 32000));
+        assert!(parse_wav(&f, f.len() as u64).unwrap().sized);
         assert!(parse_wav(b"RIFF....AVI ", 12).is_none());
     }
 
@@ -303,6 +322,29 @@ mod tests {
         assert_eq!(i16::from_le_bytes([bytes[44], bytes[45]]), 16000);
         slice_wav(&src, 2.5, 99.0, &dst).unwrap();
         assert_eq!(read_wav(&dst).unwrap().secs(), 0.5);
+        done(&src);
+        done(&dst);
+    }
+
+    #[test]
+    fn a_chunk_never_closed_slices_into_one_other_readers_can_hear() {
+        let src = tmp("open.wav");
+        let mut f = wav_header(16000, 1, 16, 0);
+        f.extend(std::iter::repeat_n(1u8, 64000));
+        std::fs::write(&src, &f).unwrap();
+        let w = read_wav(&src).unwrap();
+        assert!(!w.sized);
+        let dst = tmp("closed.wav");
+        slice_wav(&src, 0.0, w.secs(), &dst).unwrap();
+        let w = read_wav(&dst).unwrap();
+        assert!(w.sized);
+        assert_eq!(w.secs(), 2.0);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&dst).unwrap().permissions().mode();
+            assert_eq!(mode & 0o077, 0, "{mode:o}");
+        }
         done(&src);
         done(&dst);
     }
@@ -349,6 +391,23 @@ mod tests {
         std::fs::write(&p, mp4(1, 90000, 900_000)).unwrap();
         assert_eq!(read_mp4(&p), Some(10.0));
         std::fs::write(&p, b"not a movie").unwrap();
+        assert_eq!(read_mp4(&p), None);
+        // Sizes that wrap when added to the position.
+        for size in [u64::MAX, u64::MAX - 7, u64::MAX - 15] {
+            let mut b = vec![0, 0, 0, 16];
+            b.extend(b"ftyp\0\0\0\0\0\0\0\0");
+            b.extend([0, 0, 0, 1]);
+            b.extend(b"free");
+            b.extend(size.to_be_bytes());
+            std::fs::write(&p, &b).unwrap();
+            assert_eq!(read_mp4(&p), None);
+            let mut moov = ((b.len() + 8) as u32).to_be_bytes().to_vec();
+            moov.extend(b"moov");
+            moov.extend(&b);
+            assert_eq!(parse_mp4(&moov), None);
+        }
+        // A moov longer than the file.
+        std::fs::write(&p, [&[0, 255, 0, 0][..], b"moov"].concat()).unwrap();
         assert_eq!(read_mp4(&p), None);
         done(&p);
     }
