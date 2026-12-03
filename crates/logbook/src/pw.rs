@@ -25,8 +25,10 @@ struct Live {
     nodes: BTreeMap<u32, Node>,
     links: BTreeMap<u32, Link>,
     clients: HashMap<u32, u32>,
-    /// Bound capture streams and their info listeners, kept alive.
-    bound: HashMap<u32, (pw::node::Node, pw::node::NodeListener)>,
+    /// Bound capture streams and their info listeners, kept alive. The
+    /// listener goes first: dropping it takes its hook off a list inside
+    /// the proxy, which the node's drop frees.
+    bound: HashMap<u32, (pw::node::NodeListener, pw::node::Node)>,
 }
 
 impl Live {
@@ -112,7 +114,7 @@ fn session(send: &Rc<dyn Fn(Option<Graph>)>) -> Result<(), pw::Error> {
                                         }
                                     })
                                     .register();
-                                live_add.borrow_mut().bound.insert(id, (proxy, listener));
+                                live_add.borrow_mut().bound.insert(id, (listener, proxy));
                             }
                         }
                     }
