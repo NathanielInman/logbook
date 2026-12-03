@@ -8,6 +8,8 @@ use logbook_core::config::Config;
 use logbook_core::plan::{self, Part};
 use logbook_core::protocol::Request;
 use logbook_core::{library, media, paths, time};
+use std::fs::File;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -38,13 +40,50 @@ fn transcribe_file(cmd: &[String], file: &Path) -> Result<String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// The piece cut out for the transcriber. It sits in the meeting's folder,
+/// never `/tmp`, so it is as private as the meeting and goes with it, and
+/// one a killed worker left is replaced by the next.
+const CUT: &str = ".cut.wav";
+
+/// Takes the meeting for this worker alone. Waits for one that has it (a
+/// run from a terminal beside the queue's) to finish; `true` means it had
+/// to. A folder that cannot be locked (some network drives) is not.
+fn claim(dir: &Path) -> (Option<File>, bool) {
+    #[cfg(unix)]
+    let f = File::open(dir);
+    #[cfg(not(unix))]
+    let f = File::create(dir.join(".transcribe.lock"));
+    let Ok(f) = f else {
+        return (None, false);
+    };
+    match f.try_lock() {
+        Ok(()) => (Some(f), false),
+        Err(std::fs::TryLockError::WouldBlock) => {
+            log!("another logbook is transcribing {}; waiting", dir.display());
+            let got = f.lock().is_ok();
+            (Some(f), got)
+        }
+        Err(std::fs::TryLockError::Error(_)) => (None, false),
+    }
+}
+
 pub fn run(dir: &str) -> Result<i32> {
+    crate::proc::private_files();
     let dir = paths::expand(dir);
     let dir = dir.canonicalize().unwrap_or(dir);
     let key = dir.display().to_string();
-    match work(&dir, &key) {
+    let asked = logbook_core::now();
+    let (_claim, waited) = claim(&dir);
+    // The worker this one waited for may have done the work.
+    let made = dir.join(library::TRANSCRIPT);
+    let done = if waited && library::written_since(&made, asked) {
+        Ok(made)
+    } else {
+        work(&dir, &key)
+    };
+    match done {
         Ok(path) => {
-            eprintln!("logbook: transcript written to {}", path.display());
+            log!("transcript written to {}", path.display());
             report(Request::Finished {
                 dir: key,
                 ok: true,
@@ -65,11 +104,16 @@ pub fn run(dir: &str) -> Result<i32> {
 
 fn work(dir: &Path, key: &str) -> Result<PathBuf> {
     let (cfg, _) = Config::load();
+    // Chunks whose recorder never closed them (killed, power lost).
+    let mut unsized_chunks = vec![];
     let chunks: Vec<(PathBuf, f64)> = library::chunks(dir)
         .into_iter()
         .filter_map(|p| {
-            let len = media::read_wav(&p)?.secs();
-            Some((p, len))
+            let w = media::read_wav(&p)?;
+            if !w.sized {
+                unsized_chunks.push(p.clone());
+            }
+            Some((p, w.secs()))
         })
         .collect();
     if chunks.is_empty() {
@@ -80,7 +124,8 @@ fn work(dir: &Path, key: &str) -> Result<PathBuf> {
     let total = segments.len() as u32;
     let total_secs: f64 = segments.iter().map(|s| s.secs()).sum();
     let mut done_secs = 0.0;
-    let tmp = std::env::temp_dir().join(format!("logbook-cut-{}.wav", std::process::id()));
+    let tmp = dir.join(CUT);
+    let _ = std::fs::remove_file(&tmp);
     let mut parts = vec![];
     for (i, seg) in segments.iter().enumerate() {
         report(Request::Progress {
@@ -95,7 +140,9 @@ fn work(dir: &Path, key: &str) -> Result<PathBuf> {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        println!(
+        // The log's reader may be gone; the transcript still gets made.
+        let _ = writeln!(
+            std::io::stdout(),
             "===== {}/{total}: {name} {}-{} =====",
             i + 1,
             time::clock(seg.from),
@@ -103,7 +150,7 @@ fn work(dir: &Path, key: &str) -> Result<PathBuf> {
         );
         let text = if seg.secs() < 0.5 {
             String::new()
-        } else if seg.whole {
+        } else if seg.whole && !unsized_chunks.contains(&seg.chunk) {
             transcribe_file(&cfg.transcribe.command, &seg.chunk)?
         } else {
             media::slice_wav(&seg.chunk, seg.from, seg.to, &tmp)?;
@@ -211,11 +258,29 @@ mod tests {
         .unwrap();
         std::env::set_var("LOGBOOK_CONFIG_DIR", &cfgdir);
         std::env::set_var("LOGBOOK_RUNTIME_DIR", root.join("run"));
+        // A worker that was killed left its cut behind.
+        std::fs::write(dir.join(CUT), "old").unwrap();
         let out = work(&dir, "x").unwrap();
+        assert!(!dir.join(CUT).exists());
         let md = std::fs::read_to_string(out).unwrap();
         assert!(md.starts_with("# Meeting \u{b7} Wed 11 Nov 2026 10:02\n\n0:30 \u{b7} 2 chunks \u{b7} 1 mark \u{b7} fake.sh\n"), "{md}");
         assert!(md.contains("piece of 20 seconds\n\npiece of 5 seconds\n\n## Mark 1 \u{b7} 00:00:25\n\npiece of 5 seconds\n"), "{md}");
         assert!(!md.contains("BLANK"));
+
+        // A chunk whose recorder never wrote its sizes: the transcriber
+        // gets a copy that has them, not a file it takes for silence.
+        std::fs::write(
+            &fake,
+            "#!/bin/sh\nset -- $(od -An -tu4 -j40 -N4 \"$1\")\necho \"header says $(( $1 / 32000 )) seconds\"\n",
+        )
+        .unwrap();
+        let _ = std::fs::remove_file(dir.join(library::MARKS));
+        let mut open = wav(7);
+        open[40..44].copy_from_slice(&[0; 4]);
+        std::fs::write(dir.join("chunk-003-100230.wav"), open).unwrap();
+        let md = std::fs::read_to_string(work(&dir, "x").unwrap()).unwrap();
+        assert!(md.contains("header says 7 seconds"), "{md}");
+        assert!(md.contains("header says 20 seconds"), "{md}");
         let _ = std::fs::remove_dir_all(&root);
     }
 }
