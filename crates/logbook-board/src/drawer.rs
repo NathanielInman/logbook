@@ -13,7 +13,7 @@ use gtk::{gdk, glib};
 use gtk4_layer_shell::{Edge as LsEdge, Layer, LayerShell};
 use logbook_core::config::Config;
 use logbook_core::model::{
-    Dictated, Dictation, Job, JobState, Kind, Lamp, Recording, ScreenPhase, Snapshot, Transcript,
+    Dictated, Dictation, Job, JobState, Kind, Lamp, Recording, Snapshot, Transcript,
 };
 use logbook_core::protocol::{Event, Request, What};
 use logbook_core::time::{clock, length, when};
@@ -26,6 +26,12 @@ pub enum Msg {
     /// Another app's drawer opened: close this one.
     OtherDrawerOpened,
     Event(Event),
+    /// The daemon went away.
+    Disconnected,
+    /// Something the user asked for did not work.
+    Problem(String),
+    /// The program was replaced and its daemon went away.
+    Quit,
     /// A watched stylesheet or the config changed.
     Restyle,
 }
@@ -72,14 +78,24 @@ fn button(glyph: &str, text: &str, classes: &[&str]) -> gtk::Button {
     b
 }
 
+/// A card's heading, with a word on its right. The one that may run long
+/// gives way, so the panel keeps its width: the left one, or a right one
+/// with a lot to say (what a transcript waits behind).
 fn lab_row(left: &str, right: &str) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     let l = label(&left.to_uppercase(), &["t-label"]);
-    l.set_hexpand(true);
-    l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let r = label(&right.to_uppercase(), &["t-label"]);
+    let long = right.chars().count() > 24;
+    let gives = if long { &r } else { &l };
+    gives.set_hexpand(true);
+    gives.set_ellipsize(gtk::pango::EllipsizeMode::End);
     row.append(&l);
     if !right.is_empty() {
-        row.append(&label(&right.to_uppercase(), &["t-label"]));
+        if long {
+            r.set_xalign(1.0);
+            r.set_tooltip_text(Some(right));
+        }
+        row.append(&r);
     }
     row
 }
@@ -99,12 +115,6 @@ fn clear(b: &gtk::Box) {
     }
 }
 
-fn send_quiet(req: Request) {
-    std::thread::spawn(move || {
-        let _ = logbook_core::protocol::request(&req);
-    });
-}
-
 /// The `logbook` binary: next to the drawer, else on PATH.
 fn logbook_bin() -> PathBuf {
     std::env::current_exe()
@@ -114,53 +124,56 @@ fn logbook_bin() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("logbook"))
 }
 
-fn run(program: impl AsRef<std::ffi::OsStr>, args: &[&str]) {
-    let child = std::process::Command::new(program)
+/// Starts a program and reaps it. The error is worth showing: what the user
+/// pressed did nothing.
+fn run(program: impl AsRef<std::ffi::OsStr>, args: &[&str]) -> Result<(), String> {
+    let name = program.as_ref().to_string_lossy().into_owned();
+    let mut c = std::process::Command::new(program)
         .args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .spawn();
-    if let Ok(mut c) = child {
-        std::thread::spawn(move || {
-            let _ = c.wait();
-        });
+        .spawn()
+        .map_err(|e| format!("cannot run {name}: {e}"))?;
+    std::thread::spawn(move || {
+        let _ = c.wait();
+    });
+    Ok(())
+}
+
+/// Puts a file's text on the clipboard.
+fn copy_file(path: &str) -> Result<(), String> {
+    use std::io::Write;
+    let text = std::fs::read(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+    let mut c = std::process::Command::new("wl-copy")
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("cannot run wl-copy: {e}"))?;
+    if let Some(mut i) = c.stdin.take() {
+        let _ = i.write_all(&text);
+    }
+    match c.wait() {
+        Ok(s) if s.success() => Ok(()),
+        Ok(s) => Err(format!("nothing was copied: wl-copy exited with {s}")),
+        Err(e) => Err(format!("wl-copy: {e}")),
     }
 }
 
-/// Runs a `voxtype history` command that changes whether or how history is
-/// kept, then asks the daemon to read voxtype's history again: those
-/// commands write voxtype's config, not the day files the daemon watches.
-fn history_then_rescan(args: &[&str]) {
-    let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
-    std::thread::spawn(move || {
-        let _ = std::process::Command::new("voxtype")
-            .arg("history")
-            .args(&args)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
-        let _ = logbook_core::protocol::request(&Request::Rescan);
-    });
-}
-
-fn copy_file(path: String) {
-    std::thread::spawn(move || {
-        let Ok(text) = std::fs::read(&path) else {
-            return;
-        };
-        let child = std::process::Command::new("wl-copy")
-            .stdin(std::process::Stdio::piped())
-            .spawn();
-        if let Ok(mut c) = child {
-            use std::io::Write;
-            if let Some(mut i) = c.stdin.take() {
-                let _ = i.write_all(&text);
-            }
-            let _ = c.wait();
-        }
-    });
+/// What the Now card is built from. A part missing here is a card that
+/// keeps saying what was true before.
+fn live_sig(s: &Snapshot) -> String {
+    format!(
+        "{:?}|{:?}|{:?}|{:?}|{}|{}|{}",
+        s.meeting
+            .as_ref()
+            .map(|m| (&m.dir, m.chunk, &m.marks, &m.source, m.stopping)),
+        s.screen.as_ref().map(|x| (&x.path, x.phase)),
+        s.saving.iter().map(|x| &x.path).collect::<Vec<_>>(),
+        s.dictation,
+        s.dnd_held,
+        s.others().next().is_some(),
+        s.mic_known
+    )
 }
 
 fn find_monitor(name: &str) -> Option<gdk::Monitor> {
@@ -242,10 +255,21 @@ pub struct Drawer {
     meter: Meter,
     meter_path: RefCell<Option<String>>,
     eta: RefCell<Option<(gtk::Label, Job)>>,
+    /// The daemon answers.
+    online: Cell<bool>,
+    /// What the user last asked for that did not work, until the drawer
+    /// closes.
+    failed: RefCell<Option<String>>,
+    /// The key held down, so its repeats do not start and stop recordings.
+    held: Cell<Option<gdk::Key>>,
+    /// The clocks' timer, while the drawer is open.
+    ticking: RefCell<Option<glib::SourceId>>,
+    app: gtk::Application,
+    tx: async_channel::Sender<Msg>,
 }
 
 impl Drawer {
-    pub fn new(app: &gtk::Application, _tx: async_channel::Sender<Msg>, layer: bool) -> Rc<Drawer> {
+    pub fn new(app: &gtk::Application, tx: async_channel::Sender<Msg>, layer: bool) -> Rc<Drawer> {
         let (cfg, _) = Config::load();
         let window = gtk::ApplicationWindow::new(app);
         window.add_css_class("logbook");
@@ -385,6 +409,12 @@ impl Drawer {
             meter: Meter::new(),
             meter_path: RefCell::new(None),
             eta: RefCell::new(None),
+            online: Cell::new(false),
+            failed: RefCell::new(None),
+            held: Cell::new(None),
+            ticking: RefCell::new(None),
+            app: app.clone(),
+            tx,
         });
         d.connect();
         d
@@ -433,20 +463,105 @@ impl Drawer {
                 let Some(d) = w.upgrade() else {
                     return glib::Propagation::Proceed;
                 };
+                let repeat = d.held.replace(Some(key)) == Some(key);
+                if repeat && matches!(key, gdk::Key::r | gdk::Key::m | gdk::Key::s) {
+                    return glib::Propagation::Stop;
+                }
                 d.key(key)
+            });
+            let w = Rc::downgrade(self);
+            keys.connect_key_released(move |_, _, _, _| {
+                if let Some(d) = w.upgrade() {
+                    d.held.set(None);
+                }
             });
             self.window.add_controller(keys);
         }
-        // Clocks and the level meter move between snapshots.
+    }
+
+    /// Moves the clocks and the level meter between snapshots, while the
+    /// drawer is open.
+    fn start_ticking(self: &Rc<Self>) {
+        if self.ticking.borrow().is_some() {
+            return;
+        }
         let w = Rc::downgrade(self);
-        glib::timeout_add_local(Duration::from_millis(100), move || {
+        let id = glib::timeout_add_local(Duration::from_millis(100), move || {
             let Some(d) = w.upgrade() else {
                 return glib::ControlFlow::Break;
             };
-            if d.visible.get() {
-                d.tick();
+            if !d.visible.get() {
+                d.ticking.borrow_mut().take();
+                return glib::ControlFlow::Break;
             }
+            d.tick();
             glib::ControlFlow::Continue
+        });
+        *self.ticking.borrow_mut() = Some(id);
+    }
+
+    /// Asks the daemon for something, and shows why it did not work.
+    fn ask(&self, req: Request) {
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let said = match logbook_core::protocol::request(&req) {
+                Ok(r) => r.error,
+                Err(e) => Some(format!("{e:#}")),
+            };
+            if let Some(e) = said {
+                let _ = tx.send_blocking(Msg::Problem(e));
+            }
+        });
+    }
+
+    /// Tells the daemon something it need not answer.
+    fn tell(&self, req: Request) {
+        std::thread::spawn(move || {
+            let _ = logbook_core::protocol::request(&req);
+        });
+    }
+
+    /// Starts a program, and shows why it did not start.
+    fn launch(&self, program: impl AsRef<std::ffi::OsStr>, args: &[&str]) {
+        if let Err(e) = run(program, args) {
+            let _ = self.tx.send_blocking(Msg::Problem(e));
+        }
+    }
+
+    /// Copies a transcript, off the main thread.
+    fn copy(&self, path: &str) {
+        let (tx, path) = (self.tx.clone(), path.to_string());
+        std::thread::spawn(move || {
+            if let Err(e) = copy_file(&path) {
+                let _ = tx.send_blocking(Msg::Problem(e));
+            }
+        });
+    }
+
+    /// Runs a `voxtype history` command that changes whether or how history
+    /// is kept, then asks the daemon to read voxtype's history again: those
+    /// commands write voxtype's config, not the day files the daemon
+    /// watches.
+    fn history_then_rescan(&self, args: &[&str]) {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let r = std::process::Command::new("voxtype")
+                .arg("history")
+                .args(&args)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            let said = match r {
+                Ok(s) if s.success() => None,
+                Ok(s) => Some(format!("voxtype history {}: {s}", args.join(" "))),
+                Err(e) => Some(format!("cannot run voxtype: {e}")),
+            };
+            if let Some(e) = said {
+                let _ = tx.send_blocking(Msg::Problem(e));
+            }
+            let _ = logbook_core::protocol::request(&Request::Rescan);
         });
     }
 
@@ -528,10 +643,29 @@ impl Drawer {
             Msg::Event(Event::Snapshot { snapshot }) => {
                 self.skew.set(snapshot.now - logbook_core::now());
                 *self.snap.borrow_mut() = Some(*snapshot);
+                if !self.online.replace(true) && self.visible.get() {
+                    // A daemon that came back has not scanned for us yet.
+                    self.tell(Request::BoardVisible { visible: true });
+                }
                 if self.visible.get() {
                     self.render();
                 }
             }
+            Msg::Disconnected => {
+                self.online.set(false);
+                // Nothing it said still holds: its recorders went with it.
+                *self.snap.borrow_mut() = None;
+                if self.visible.get() {
+                    self.render();
+                }
+            }
+            Msg::Problem(e) => {
+                *self.failed.borrow_mut() = Some(e);
+                if self.visible.get() {
+                    self.render();
+                }
+            }
+            Msg::Quit => self.app.quit(),
             Msg::Event(Event::Show { anchor }) => self.show(anchor),
             Msg::Event(Event::Toggle { anchor }) => {
                 if self.visible.get() {
@@ -567,20 +701,20 @@ impl Drawer {
             gdk::Key::ISO_Left_Tab => self.select((self.tab.get() + TABS.len() - 1) % TABS.len()),
             gdk::Key::r => {
                 if snap.as_ref().is_some_and(|s| s.meeting.is_some()) {
-                    send_quiet(Request::Stop {
+                    self.ask(Request::Stop {
                         what: Some(What::Meeting),
                     });
                 } else {
-                    send_quiet(Request::Start {
+                    self.ask(Request::Start {
                         what: What::Meeting,
                         geometry: None,
                     });
                 }
             }
-            gdk::Key::m => send_quiet(Request::Mark),
+            gdk::Key::m => self.ask(Request::Mark),
             gdk::Key::s => {
                 if snap.as_ref().is_some_and(|s| s.screen.is_some()) {
-                    send_quiet(Request::Stop {
+                    self.ask(Request::Stop {
                         what: Some(What::Screen),
                     });
                 } else {
@@ -604,6 +738,9 @@ impl Drawer {
         self.stage.set_anchor(anchor);
         let was_visible = self.visible.replace(true);
         if !was_visible {
+            self.held.set(None);
+            self.failed.borrow_mut().take();
+            self.start_ticking();
             bar_anchor::drawers::opened("logbook");
             self.select(0);
         }
@@ -612,7 +749,7 @@ impl Drawer {
         self.window.present();
         if !was_visible {
             self.spring.play_in(0);
-            send_quiet(Request::BoardVisible { visible: true });
+            self.tell(Request::BoardVisible { visible: true });
         }
     }
 
@@ -637,7 +774,7 @@ impl Drawer {
                 }
             }
         });
-        send_quiet(Request::BoardVisible { visible: false });
+        self.tell(Request::BoardVisible { visible: false });
     }
 
     /// slurp needs the screen: close first, then let `logbook start
@@ -645,13 +782,14 @@ impl Drawer {
     fn record_screen(self: &Rc<Self>) {
         self.hide();
         glib::timeout_add_local_once(Duration::from_millis(350), || {
-            run(logbook_bin(), &["start", "screen"]);
+            // It says itself, in a notification, why it did not start.
+            let _ = run(logbook_bin(), &["start", "screen"]);
         });
     }
 
     fn dictate(self: &Rc<Self>) {
         self.hide();
-        run("voxtype", &["record", "toggle"]);
+        self.launch("voxtype", &["record", "toggle"]);
     }
 
     fn now(&self) -> f64 {
@@ -691,21 +829,21 @@ impl Drawer {
     fn render(self: &Rc<Self>) {
         let snap = self.snap.borrow().clone();
         let Some(s) = snap else {
-            self.sub.set_label("waiting for the daemon");
+            self.render_offline();
             return;
         };
-        match (&s.config_error, &s.problem) {
-            (Some(e), _) => {
-                self.notice
-                    .set_label(&format!("Config problem, using defaults: {e}"));
-                self.notice.set_visible(true);
-            }
-            (None, Some(p)) => {
-                self.notice.set_label(p);
-                self.notice.set_visible(true);
-            }
-            _ => self.notice.set_visible(false),
-        }
+        let said = self
+            .failed
+            .borrow()
+            .clone()
+            .or_else(|| {
+                s.config_error
+                    .as_ref()
+                    .map(|e| format!("Config problem, so it was not read: {e}"))
+            })
+            .or_else(|| s.problem.clone());
+        self.notice.set_label(said.as_deref().unwrap_or(""));
+        self.notice.set_visible(said.is_some());
         let state = s.lamp.as_str();
         set_state_class(&self.lamp, state);
         set_state_class(&self.chip, state);
@@ -743,16 +881,43 @@ impl Drawer {
         self.tick();
     }
 
-    fn render_live(self: &Rc<Self>, s: &Snapshot) {
-        let sig = format!(
-            "{:?}|{:?}|{:?}|{}",
-            s.meeting
-                .as_ref()
-                .map(|m| (&m.dir, m.chunk, m.marks.len(), m.started.to_bits())),
-            s.screen.as_ref().map(|x| (&x.path, x.phase)),
-            s.dictation,
-            s.dnd_held
+    /// No daemon: nothing records, and nothing here is known.
+    fn render_offline(self: &Rc<Self>) {
+        self.sub.set_label("waiting for the daemon");
+        set_state_class(&self.lamp, "off");
+        set_state_class(&self.chip, "off");
+        self.chip.set_label("offline");
+        self.notice.set_visible(false);
+        // Every part is built again from the next snapshot.
+        *self.sigs.borrow_mut() = Default::default();
+        self.clocks.borrow_mut().clear();
+        *self.meter_path.borrow_mut() = None;
+        *self.eta.borrow_mut() = None;
+        for b in [
+            &self.live,
+            &self.others,
+            &self.work,
+            &self.recent,
+            &self.recordings,
+            &self.transcripts,
+            &self.dictations,
+        ] {
+            clear(b);
+        }
+        let c = card(&["live"]);
+        c.append(&lab_row("Offline", ""));
+        let t = label(
+            "The Logbook daemon is not running, so nothing is being recorded and who has the mic is unknown.",
+            &[],
         );
+        t.set_wrap(true);
+        c.append(&t);
+        self.live.append(&c);
+        self.tick();
+    }
+
+    fn render_live(self: &Rc<Self>, s: &Snapshot) {
+        let sig = live_sig(s);
         if self.sigs.borrow()[0] == sig {
             return;
         }
@@ -765,7 +930,13 @@ impl Drawer {
             let c = card(&["live", "rec"]);
             c.append(&lab_row(
                 &format!("Meeting \u{b7} chunk {} \u{b7} {}", m.chunk, m.source),
-                if s.dnd_held { "dnd on" } else { "" },
+                if m.stopping {
+                    "stopping"
+                } else if s.dnd_held {
+                    "dnd on"
+                } else {
+                    ""
+                },
             ));
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
             let big = label(&clock(self.now() - m.started), &["big", "rec"]);
@@ -796,56 +967,54 @@ impl Drawer {
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             btns.add_css_class("btns");
             let stop = button(STOP, "Stop", &["danger"]);
-            self.bind(&stop, |_| {
-                send_quiet(Request::Stop {
+            self.bind(&stop, |d| {
+                d.ask(Request::Stop {
                     what: Some(What::Meeting),
                 })
             });
             let mark = button(FLAG, "Mark", &[]);
             mark.set_tooltip_text(Some("A heading in the transcript at this moment (m)"));
-            self.bind(&mark, |_| send_quiet(Request::Mark));
-            btns.append(&stop);
-            btns.append(&mark);
+            self.bind(&mark, |d| d.ask(Request::Mark));
+            for b in [&stop, &mark] {
+                b.set_sensitive(!m.stopping);
+                btns.append(b);
+            }
             c.append(&btns);
             self.live.append(&c);
         }
         if let Some(x) = &s.screen {
             let c = card(&["live", "rec"]);
-            match x.phase {
-                ScreenPhase::Recording => {
-                    c.append(&lab_row(
-                        &format!("Screen \u{b7} {}", x.geometry),
-                        if s.dnd_held { "dnd on" } else { "" },
-                    ));
-                    let big = label(&clock(self.now() - x.started), &["big", "rec"]);
-                    clocks.push(Clock {
-                        label: big.clone(),
-                        since: x.started,
-                    });
-                    c.append(&big);
-                    let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                    btns.add_css_class("btns");
-                    let stop = button(STOP, "Stop", &["danger"]);
-                    self.bind(&stop, |_| {
-                        send_quiet(Request::Stop {
-                            what: Some(What::Screen),
-                        })
-                    });
-                    btns.append(&stop);
-                    c.append(&btns);
-                }
-                ScreenPhase::Processing => {
-                    c.remove_css_class("rec");
-                    c.add_css_class("busy");
-                    c.append(&lab_row("Screen \u{b7} saving", "loudness pass"));
-                    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                    let sp = gtk::Spinner::new();
-                    sp.start();
-                    row.append(&sp);
-                    row.append(&label(&file_name(&x.path), &[]));
-                    c.append(&row);
-                }
-            }
+            c.append(&lab_row(
+                &format!("Screen \u{b7} {}", x.geometry),
+                if s.dnd_held { "dnd on" } else { "" },
+            ));
+            let big = label(&clock(self.now() - x.started), &["big", "rec"]);
+            clocks.push(Clock {
+                label: big.clone(),
+                since: x.started,
+            });
+            c.append(&big);
+            let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            btns.add_css_class("btns");
+            let stop = button(STOP, "Stop", &["danger"]);
+            self.bind(&stop, |d| {
+                d.ask(Request::Stop {
+                    what: Some(What::Screen),
+                })
+            });
+            btns.append(&stop);
+            c.append(&btns);
+            self.live.append(&c);
+        }
+        for x in &s.saving {
+            let c = card(&["live", "busy"]);
+            c.append(&lab_row("Screen \u{b7} saving", "loudness pass"));
+            let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            let sp = gtk::Spinner::new();
+            sp.start();
+            row.append(&sp);
+            row.append(&label(&file_name(&x.path), &[]));
+            c.append(&row);
             self.live.append(&c);
         }
         if matches!(s.dictation, Dictation::Recording | Dictation::Transcribing) {
@@ -867,13 +1036,16 @@ impl Drawer {
                 let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
                 btns.add_css_class("btns");
                 let stop = button(STOP, "Stop", &["danger"]);
-                self.bind(&stop, |_| run("voxtype", &["record", "stop"]));
+                self.bind(&stop, |d| d.launch("voxtype", &["record", "stop"]));
                 btns.append(&stop);
                 c.append(&btns);
             }
             self.live.append(&c);
         }
-        if self.live.first_child().is_none() {
+        let idle = s.meeting.is_none()
+            && s.screen.is_none()
+            && !matches!(s.dictation, Dictation::Recording | Dictation::Transcribing);
+        if idle {
             let c = card(&["live"]);
             c.append(&lab_row(
                 "Mic",
@@ -896,8 +1068,8 @@ impl Drawer {
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             btns.add_css_class("btns");
             let meet = button(PEOPLE, "Record meeting", &["primary"]);
-            self.bind(&meet, |_| {
-                send_quiet(Request::Start {
+            self.bind(&meet, |d| {
+                d.ask(Request::Start {
                     what: What::Meeting,
                     geometry: None,
                 })
@@ -980,7 +1152,7 @@ impl Drawer {
             .recordings
             .iter()
             .find(|r| r.path == j.dir)
-            .map(|r| when(r.started, s.now))
+            .map(|r| when(r.started, self.now()))
             .unwrap_or_else(|| file_name(&j.dir));
         c.append(&lab_row(
             &format!("Transcribing \u{b7} meeting {name}"),
@@ -1062,23 +1234,23 @@ impl Drawer {
                 if let Some(tp) = r.transcript_path.clone() {
                     let b = button(COPY, "Copy", &["small"]);
                     b.set_tooltip_text(Some("Copy the transcript"));
-                    self.bind(&b, move |_| copy_file(tp.clone()));
+                    self.bind(&b, move |d| d.copy(&tp));
                     row.append(&b);
                 } else if matches!(r.transcript, Transcript::Missing | Transcript::Failed) {
                     let b = button(DOC, "Transcribe", &["small"]);
                     let p = path.clone();
-                    self.bind(&b, move |_| send_quiet(Request::Queue { dir: p.clone() }));
+                    self.bind(&b, move |d| d.ask(Request::Queue { dir: p.clone() }));
                     row.append(&b);
                 }
                 let b = button(FOLDER, "", &["small", "icon"]);
                 b.set_tooltip_text(Some("Open the folder"));
-                self.bind(&b, move |_| run("xdg-open", &[&path]));
+                self.bind(&b, move |d| d.launch("xdg-open", &[&path]));
                 row.append(&b);
             }
             Kind::Screen => {
                 let b = button(PLAY, "Open", &["small"]);
                 let p = path.clone();
-                self.bind(&b, move |_| run("xdg-open", &[&p]));
+                self.bind(&b, move |d| d.launch("xdg-open", &[&p]));
                 row.append(&b);
                 let dir = Path::new(&path)
                     .parent()
@@ -1086,7 +1258,7 @@ impl Drawer {
                     .unwrap_or_default();
                 let b = button(FOLDER, "", &["small", "icon"]);
                 b.set_tooltip_text(Some("Open the folder"));
-                self.bind(&b, move |_| run("xdg-open", &[&dir]));
+                self.bind(&b, move |d| d.launch("xdg-open", &[&dir]));
                 row.append(&b);
             }
         }
@@ -1128,7 +1300,7 @@ impl Drawer {
             &format!("{} in all", s.recordings.len()),
         ));
         for r in s.recordings.iter().take(3) {
-            self.recent.append(&self.row(r, s.now));
+            self.recent.append(&self.row(r, self.now()));
         }
     }
 
@@ -1164,7 +1336,7 @@ impl Drawer {
             "newest first",
         ));
         for r in &s.recordings {
-            self.recordings.append(&self.row(r, s.now));
+            self.recordings.append(&self.row(r, self.now()));
         }
     }
 
@@ -1214,9 +1386,7 @@ impl Drawer {
                     let b = button(CLOSE, "", &["small", "icon"]);
                     b.set_tooltip_text(Some("Take it off the queue"));
                     let dir = j.dir.clone();
-                    self.bind(&b, move |_| {
-                        send_quiet(Request::Forget { dir: dir.clone() })
-                    });
+                    self.bind(&b, move |d| d.ask(Request::Forget { dir: dir.clone() }));
                     row.append(&b);
                 }
                 self.transcripts.append(&row);
@@ -1241,14 +1411,12 @@ impl Drawer {
                 row.append(&text);
                 let b = button(RETRY, "Retry", &["small"]);
                 let dir = j.dir.clone();
-                self.bind(&b, move |_| send_quiet(Request::Queue { dir: dir.clone() }));
+                self.bind(&b, move |d| d.ask(Request::Queue { dir: dir.clone() }));
                 row.append(&b);
                 let b = button(CLOSE, "", &["small", "icon"]);
                 b.set_tooltip_text(Some("Dismiss"));
                 let dir = j.dir.clone();
-                self.bind(&b, move |_| {
-                    send_quiet(Request::Forget { dir: dir.clone() })
-                });
+                self.bind(&b, move |d| d.ask(Request::Forget { dir: dir.clone() }));
                 row.append(&b);
                 self.transcripts.append(&row);
             }
@@ -1271,7 +1439,7 @@ impl Drawer {
                 ),
             ));
             for r in ready {
-                self.transcripts.append(&self.row(r, s.now));
+                self.transcripts.append(&self.row(r, self.now()));
             }
         }
         if self.transcripts.first_child().is_none() {
@@ -1331,7 +1499,7 @@ impl Drawer {
             let b = button(COPY, "Copy", &["small"]);
             b.set_valign(gtk::Align::Center);
             let id = e.id.clone();
-            self.bind(&b, move |_| run("voxtype", &["history", "copy", &id]));
+            self.bind(&b, move |d| d.launch("voxtype", &["history", "copy", &id]));
             row.append(&b);
             let b = button(KEYBOARD, "", &["small", "icon"]);
             b.set_valign(gtk::Align::Center);
@@ -1341,7 +1509,7 @@ impl Drawer {
                 // The drawer holds the keyboard: close it, and let voxtype
                 // wait for focus to go back before it types.
                 d.hide();
-                run("voxtype", &["history", "paste", &id, "--delay-ms", "350"]);
+                d.launch("voxtype", &["history", "paste", &id, "--delay-ms", "350"]);
             });
             row.append(&b);
         }
@@ -1408,11 +1576,11 @@ impl Drawer {
             btns.add_css_class("btns");
             let b = if h.enabled {
                 let b = button(RESUME, "Resume", &["primary"]);
-                self.bind(&b, |_| history_then_rescan(&["resume"]));
+                self.bind(&b, |d| d.history_then_rescan(&["resume"]));
                 b
             } else {
                 let b = button(MIC, "Turn on", &["primary"]);
-                self.bind(&b, |_| history_then_rescan(&["enable"]));
+                self.bind(&b, |d| d.history_then_rescan(&["enable"]));
                 b
             };
             btns.append(&b);
@@ -1445,7 +1613,7 @@ impl Drawer {
                 &right,
             ));
             for e in &h.entries {
-                self.dictations.append(&self.dictation_row(e, s.now));
+                self.dictations.append(&self.dictation_row(e, self.now()));
             }
         }
 
@@ -1456,16 +1624,77 @@ impl Drawer {
             b.set_tooltip_text(Some("voxtype's history window"));
             self.bind(&b, |d| {
                 d.hide();
-                run("voxtype", &["history", "view"]);
+                d.launch("voxtype", &["history", "view"]);
             });
             btns.append(&b);
             if !h.paused {
                 let b = button(PAUSE, "Pause", &["small"]);
                 b.set_tooltip_text(Some("Keep nothing you dictate until you resume"));
-                self.bind(&b, |_| history_then_rescan(&["pause"]));
+                self.bind(&b, |d| d.history_then_rescan(&["pause"]));
                 btns.append(&b);
             }
             self.dictations.append(&btns);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use logbook_core::model::{Meeting, MicUser, Screen};
+
+    #[test]
+    fn the_now_card_is_rebuilt_for_everything_it_shows() {
+        let base = Snapshot {
+            mic_known: true,
+            ..Default::default()
+        };
+        let meeting = |m: Meeting| Snapshot {
+            meeting: Some(m),
+            ..base.clone()
+        };
+        let all = [
+            base.clone(),
+            Snapshot {
+                mic_known: false,
+                ..base.clone()
+            },
+            Snapshot {
+                mic: vec![MicUser {
+                    name: "chrome".into(),
+                    ..Default::default()
+                }],
+                ..base.clone()
+            },
+            Snapshot {
+                dictation: Dictation::Recording,
+                ..base.clone()
+            },
+            Snapshot {
+                screen: Some(Screen::default()),
+                ..base.clone()
+            },
+            Snapshot {
+                saving: vec![Screen::default()],
+                ..base.clone()
+            },
+            meeting(Meeting::default()),
+            meeting(Meeting {
+                stopping: true,
+                ..Default::default()
+            }),
+            meeting(Meeting {
+                marks: vec![3.0],
+                ..Default::default()
+            }),
+        ];
+        let sigs: std::collections::HashSet<String> = all.iter().map(live_sig).collect();
+        assert_eq!(sigs.len(), all.len(), "{sigs:#?}");
+        // The clock alone does not rebuild it.
+        let later = Snapshot {
+            now: 9.0,
+            ..base.clone()
+        };
+        assert_eq!(live_sig(&base), live_sig(&later));
     }
 }

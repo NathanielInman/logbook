@@ -64,19 +64,30 @@ fn watch(path: std::path::PathBuf, on_change: impl Fn() + 'static) {
     }
 }
 
-/// Keeps a subscription to the daemon open, reconnecting forever.
+/// Keeps a subscription to the daemon open, reconnecting forever. A drawer
+/// whose program was replaced quits when its daemon goes: the new daemon
+/// starts the new drawer, and the two may not speak the same.
 fn connection(tx: async_channel::Sender<Msg>) {
     loop {
-        if let Ok(events) = logbook_core::protocol::subscribe(SubKind::Board) {
-            for ev in events {
-                match ev {
-                    Ok(e) => {
-                        if tx.send_blocking(Msg::Event(e)).is_err() {
-                            return;
-                        }
-                    }
-                    Err(_) => break,
+        if let Ok(lines) = logbook_core::protocol::subscribe_raw(SubKind::Board) {
+            for line in lines {
+                let Ok(line) = line else { break };
+                // An event from another version is skipped, not a reason to
+                // hang up.
+                let Ok(e) = serde_json::from_str(&line) else {
+                    continue;
+                };
+                if tx.send_blocking(Msg::Event(e)).is_err() {
+                    return;
                 }
+            }
+            let gone = if logbook_core::paths::exe_replaced() {
+                Msg::Quit
+            } else {
+                Msg::Disconnected
+            };
+            if tx.send_blocking(gone).is_err() {
+                return;
             }
         }
         std::thread::sleep(Duration::from_millis(800));
