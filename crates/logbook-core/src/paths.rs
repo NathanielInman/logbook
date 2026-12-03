@@ -111,6 +111,90 @@ pub fn runtime_dir() -> PathBuf {
     }
 }
 
+/// Why the runtime dir cannot be trusted, if it cannot. Without
+/// `$XDG_RUNTIME_DIR` it sits under `/tmp`, where another user could have
+/// made it first: they would own the socket clients talk to and the record
+/// of process groups a new daemon ends. `None` also when it does not exist.
+#[cfg(unix)]
+pub fn runtime_dir_problem(dir: &Path) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let m = match std::fs::symlink_metadata(dir) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(e) => return Some(format!("{}: {e}", dir.display())),
+    };
+    // A link is only trouble in a folder others can write; systemd's and a
+    // developer's own are fine, so what it points at decides.
+    let m = if m.is_symlink() {
+        if m.uid() != unsafe { libc::getuid() } {
+            return Some(format!("{} is another user's link", dir.display()));
+        }
+        match std::fs::metadata(dir) {
+            Ok(m) => m,
+            Err(e) => return Some(format!("{}: {e}", dir.display())),
+        }
+    } else {
+        m
+    };
+    if !m.is_dir() {
+        return Some(format!("{} is not a folder", dir.display()));
+    }
+    if m.uid() != unsafe { libc::getuid() } {
+        return Some(format!("{} belongs to another user", dir.display()));
+    }
+    None
+}
+
+#[cfg(not(unix))]
+pub fn runtime_dir_problem(_dir: &Path) -> Option<String> {
+    None
+}
+
+/// The running program. Installing over it (`install` unlinks the old file
+/// first) makes Linux call it `/path/logbook (deleted)`; the new file is
+/// then at the path without that.
+pub fn exe() -> std::io::Result<PathBuf> {
+    std::env::current_exe().map(undeleted)
+}
+
+fn undeleted(p: PathBuf) -> PathBuf {
+    match p.to_str().and_then(|s| s.strip_suffix(" (deleted)")) {
+        Some(real) if cfg!(target_os = "linux") && !p.exists() => PathBuf::from(real),
+        _ => p,
+    }
+}
+
+/// Whether the running program's file was replaced or removed.
+pub fn exe_replaced() -> bool {
+    cfg!(target_os = "linux")
+        && std::env::current_exe()
+            .is_ok_and(|p| p.to_string_lossy().ends_with(" (deleted)") && !p.exists())
+}
+
+/// Whether two paths name the same place, through symlinks.
+pub fn same(a: &Path, b: &Path) -> bool {
+    a == b
+        || match (a.canonicalize(), b.canonicalize()) {
+            (Ok(a), Ok(b)) => a == b,
+            _ => false,
+        }
+}
+
+/// A meeting folder as the recordings list names it: one that is really in
+/// `meetings` (through a symlink, or with Windows' `\\?\` prefix) becomes
+/// `meetings/<name>`, so every part of the daemon compares equal strings.
+pub fn under(meetings: &Path, dir: &Path) -> PathBuf {
+    let Some(name) = dir.file_name() else {
+        return dir.to_path_buf();
+    };
+    let listed = meetings.join(name);
+    if same(&listed, dir) {
+        listed
+    } else {
+        dir.to_path_buf()
+    }
+}
+
 /// Where clients find the daemon: its socket, or on Windows a file with its
 /// port and token.
 pub fn socket_path() -> PathBuf {
@@ -247,4 +331,58 @@ pub fn which(name: &str) -> Option<PathBuf> {
     std::env::split_paths(&path)
         .flat_map(|d| exts.iter().map(move |e| d.join(format!("{name}{e}"))))
         .find(|p| p.is_file())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn a_replaced_program_is_found_at_its_path() {
+        assert_eq!(
+            undeleted("/no/such/bin/logbook (deleted)".into()),
+            PathBuf::from("/no/such/bin/logbook")
+        );
+        assert_eq!(
+            undeleted("/no/such/bin/logbook".into()),
+            PathBuf::from("/no/such/bin/logbook")
+        );
+    }
+
+    #[test]
+    fn one_folder_has_one_name() {
+        let root = std::env::temp_dir().join(format!("logbook-same-{}", std::process::id()));
+        let real = root.join("real");
+        std::fs::create_dir_all(real.join("2026-11-11_10-02-00")).unwrap();
+        let link = root.join("link");
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let listed = link.join("2026-11-11_10-02-00");
+        assert_eq!(under(&link, &real.join("2026-11-11_10-02-00")), listed);
+        assert_eq!(under(&link, &listed), listed);
+        let other = root.join("elsewhere");
+        assert_eq!(under(&link, &other), other);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_runtime_dir_must_be_ours() {
+        assert_eq!(runtime_dir_problem(Path::new("/no/such/dir")), None);
+        assert_eq!(runtime_dir_problem(&std::env::temp_dir().join(".")), {
+            // The temp folder itself is root's on Linux, the user's on macOS.
+            use std::os::unix::fs::MetadataExt;
+            let m = std::fs::metadata(std::env::temp_dir()).unwrap();
+            (m.uid() != unsafe { libc::getuid() }).then(|| {
+                format!(
+                    "{} belongs to another user",
+                    std::env::temp_dir().join(".").display()
+                )
+            })
+        });
+        let f = std::env::temp_dir().join(format!("logbook-rt-{}", std::process::id()));
+        std::fs::write(&f, "").unwrap();
+        assert!(runtime_dir_problem(&f).is_some());
+        let _ = std::fs::remove_file(&f);
+    }
 }

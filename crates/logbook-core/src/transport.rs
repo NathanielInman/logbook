@@ -51,6 +51,9 @@ fn parse_endpoint(text: &str) -> Option<(u16, String)> {
 
 /// Connects to the Logbook daemon.
 pub fn connect() -> Result<Stream> {
+    if let Some(p) = crate::paths::runtime_dir_problem(&crate::paths::runtime_dir()) {
+        return Err(anyhow!("not talking to a daemon there: {p}"));
+    }
     let path = crate::paths::socket_path();
     connect_to(&path, None).map_err(|_| {
         anyhow!(
@@ -63,6 +66,10 @@ pub fn connect() -> Result<Stream> {
 pub fn daemon_alive() -> bool {
     connect().is_ok()
 }
+
+/// More than `AUTH ` and the token need.
+#[cfg(windows)]
+const AUTH_MAX: u64 = 200;
 
 pub struct Listener {
     #[cfg(unix)]
@@ -79,6 +86,17 @@ impl Listener {
     pub fn bind() -> Result<Listener> {
         let dir = crate::paths::runtime_dir();
         std::fs::create_dir_all(&dir)?;
+        if let Some(p) = crate::paths::runtime_dir_problem(&dir) {
+            return Err(anyhow!(
+                "{p}; set XDG_RUNTIME_DIR, or LOGBOOK_RUNTIME_DIR to a folder of your own"
+            ));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))
+                .with_context(|| format!("making {} private", dir.display()))?;
+        }
         let path = crate::paths::socket_path();
         // Two daemons started at once (the bar module and a key bind) must
         // not both bind: the second would unlink the first one's socket.
@@ -96,7 +114,6 @@ impl Listener {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
             let inner = std::os::unix::net::UnixListener::bind(&path)
                 .with_context(|| format!("binding {}", path.display()))?;
             std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
@@ -132,8 +149,11 @@ impl Listener {
         }
         #[cfg(windows)]
         {
+            use std::io::{BufRead, Read};
             let mut line = String::new();
-            if reader.read_line(&mut line).is_err() {
+            // Any local program can reach the port, so one that never ends
+            // its first line gets no further than this.
+            if reader.take(AUTH_MAX).read_line(&mut line).is_err() {
                 return false;
             }
             line.trim_end()
