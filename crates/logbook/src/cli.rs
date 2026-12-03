@@ -54,10 +54,42 @@ fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
 }
 
+/// The flags a command takes.
+fn flags(command: &str) -> &'static [&'static str] {
+    match command {
+        "toggle" | "show" => &["--center"],
+        "list" | "ls" | "status" => &["--json"],
+        "setup" => &["--systemd"],
+        _ => &[],
+    }
+}
+
+/// The arguments that are not flags, once every flag is one the command
+/// takes.
+fn words<'a>(command: &str, args: &'a [String]) -> Result<Vec<&'a str>> {
+    let known = flags(command);
+    let mut out = vec![];
+    for a in args {
+        if a.starts_with('-') {
+            if !known.contains(&a.as_str()) {
+                return Err(anyhow!("`logbook {command}` does not take `{a}`"));
+            }
+        } else {
+            out.push(a.as_str());
+        }
+    }
+    Ok(out)
+}
+
 pub fn run(args: &[String]) -> Result<i32> {
     let rest = args.get(1..).unwrap_or(&[]);
+    let words = match args.first().map(String::as_str) {
+        // What is not a command says so below.
+        Some(c) if !c.starts_with('-') => words(c, rest)?,
+        _ => vec![],
+    };
     let what = || -> Result<Option<What>> {
-        match rest.first() {
+        match words.first() {
             None => Ok(None),
             Some(w) => What::parse(w)
                 .map(Some)
@@ -114,7 +146,7 @@ pub fn run(args: &[String]) -> Result<i32> {
             Ok(s.code().unwrap_or(1))
         }
         Some("queue") => {
-            let dir = rest
+            let dir = words
                 .first()
                 .ok_or_else(|| anyhow!("usage: logbook queue <dir>"))?;
             let dir = paths::expand(dir);
@@ -125,13 +157,13 @@ pub fn run(args: &[String]) -> Result<i32> {
             })
         }
         Some("transcribe") => {
-            let dir = rest
+            let dir = words
                 .first()
                 .ok_or_else(|| anyhow!("usage: logbook transcribe <dir>"))?;
             crate::transcribe::run(dir)
         }
         Some("list" | "ls") => list(flag(rest, "--json")),
-        Some("copy") => copy(rest.first().map(String::as_str)),
+        Some("copy") => copy(words.first().copied()),
         Some("status") => status(flag(rest, "--json")),
         Some("doctor") => doctor(),
         Some("setup") => setup(flag(rest, "--systemd")),
@@ -182,7 +214,7 @@ fn ensure_daemon() -> Result<()> {
             }
         }
     }
-    let exe = std::env::current_exe()?;
+    let exe = paths::exe()?;
     let log = paths::daemon_log();
     std::fs::create_dir_all(paths::state_dir())?;
     let out = std::fs::OpenOptions::new()
@@ -255,7 +287,12 @@ fn region() -> Result<Option<String>> {
         .output()
         .map_err(|e| anyhow!("cannot run slurp: {e}"))?;
     if !out.status.success() {
-        return Ok(None);
+        let said = String::from_utf8_lossy(&out.stderr);
+        // Escape; anything else is worth saying.
+        if said.trim().is_empty() || said.to_lowercase().contains("cancel") {
+            return Ok(None);
+        }
+        return Err(anyhow!("slurp: {}", said.trim()));
     }
     let g = String::from_utf8_lossy(&out.stdout).trim().to_string();
     Ok((!g.is_empty()).then_some(g))
@@ -272,9 +309,18 @@ fn start(w: What) -> Result<i32> {
                 println!("already recording the screen");
                 return Ok(0);
             }
-            match region()? {
-                Some(g) => Some(g),
-                None => return Ok(0),
+            match region() {
+                Ok(Some(g)) => Some(g),
+                Ok(None) => return Ok(0),
+                Err(e) => {
+                    // A key bind has no terminal to say it in.
+                    crate::daemon::notify(
+                        "Recording did not start",
+                        &format!("{e:#}"),
+                        "dialog-error",
+                    );
+                    return Err(e);
+                }
             }
         }
     };
@@ -316,7 +362,9 @@ fn bar() -> Result<i32> {
             }
             Err(_) if started.is_none_or(|t| t.elapsed() > Duration::from_secs(10)) => {
                 started = Some(std::time::Instant::now());
-                let _ = ensure_daemon();
+                if let Err(e) = ensure_daemon() {
+                    log!("{e:#}");
+                }
                 continue;
             }
             Err(_) => {}
@@ -432,7 +480,10 @@ fn to_clipboard(text: &[u8]) -> Result<()> {
         .take()
         .ok_or_else(|| anyhow!("{tool} has no stdin"))?
         .write_all(text)?;
-    child.wait()?;
+    let status = child.wait()?;
+    if !status.success() {
+        return Err(anyhow!("{tool} exited with {status}"));
+    }
     Ok(())
 }
 
@@ -511,14 +562,15 @@ fn status(json: bool) -> Result<i32> {
         Some(x) => row(
             "screen",
             &format!(
-                "{:?} \u{b7} {} \u{b7} {}",
-                x.phase,
+                "{} \u{b7} {}",
                 time::clock(s.now - x.started),
                 paths::tilde(Path::new(&x.path))
-            )
-            .to_lowercase(),
+            ),
         ),
         None => row("screen", "not recording"),
+    }
+    for x in &s.saving {
+        row("saving", &paths::tilde(Path::new(&x.path)));
     }
     row(
         "dictation",
@@ -604,10 +656,16 @@ fn status(json: bool) -> Result<i32> {
     Ok(0)
 }
 
+/// Whether a [`check`] failed, for `doctor`'s exit code.
+static FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn check(ok: Option<bool>, what: &str, detail: &str) {
     let tag = match ok {
         Some(true) => "ok  ",
-        Some(false) => "fail",
+        Some(false) => {
+            FAILED.store(true, std::sync::atomic::Ordering::Relaxed);
+            "fail"
+        }
         None => "info",
     };
     if detail.is_empty() {
@@ -618,11 +676,9 @@ fn check(ok: Option<bool>, what: &str, detail: &str) {
 }
 
 fn doctor() -> Result<i32> {
-    let mut failed = false;
     let (cfg, err) = Config::load();
     match err {
         Some(e) => {
-            failed = true;
             check(Some(false), "config", &e);
         }
         None if paths::config_file().exists() => check(
@@ -639,14 +695,11 @@ fn doctor() -> Result<i32> {
             "runtime dir",
             &paths::runtime_dir().display().to_string(),
         ),
-        None => {
-            failed = true;
-            check(
-                Some(false),
-                "runtime dir",
-                "XDG_RUNTIME_DIR is not set; state would outlive a reboot",
-            )
-        }
+        None => check(
+            Some(false),
+            "runtime dir",
+            "XDG_RUNTIME_DIR is not set; state would outlive a reboot",
+        ),
     }
     if !LINUX {
         for (what, why) in NOT_YET {
@@ -685,7 +738,6 @@ fn doctor() -> Result<i32> {
         match paths::which(tool) {
             Some(_) => check(Some(true), tool, why),
             None if needed => {
-                failed = true;
                 check(Some(false), tool, &format!("not found; it {why}"));
             }
             None => check(None, tool, &format!("not found; it {why}")),
@@ -696,11 +748,9 @@ fn doctor() -> Result<i32> {
             check(Some(true), "transcriber", &cfg.transcribe.command.join(" "))
         }
         Some(t) => {
-            failed = true;
             check(Some(false), "transcriber", &format!("{t} not found"));
         }
         None => {
-            failed = true;
             check(Some(false), "transcriber", "transcribe.command is empty");
         }
     }
@@ -795,6 +845,7 @@ fn doctor() -> Result<i32> {
             paths::tilde(&cfg.screen_dir())
         ),
     );
+    let failed = FAILED.load(std::sync::atomic::Ordering::Relaxed);
     Ok(if failed { 1 } else { 0 })
 }
 
@@ -843,7 +894,7 @@ fn linux_desktop() {
         }
         None => check(None, "waybar config", "not found"),
     }
-    let board = std::env::current_exe()
+    let board = paths::exe()
         .ok()
         .and_then(|e| e.parent().map(|d| d.join("logbook-board")))
         .filter(|p| p.exists());
@@ -884,7 +935,7 @@ fn setup(systemd: bool) -> Result<i32> {
         ));
     }
     let (cfg, _) = Config::load();
-    let exe = std::env::current_exe()?;
+    let exe = paths::exe()?;
     let exe_s = exe.display().to_string();
     let dir = paths::switchyard_tasks_dir();
     if dir.parent().is_some_and(|p| p.is_dir()) {
@@ -950,4 +1001,27 @@ fn daemon_pid() -> Option<i32> {
         )
     };
     (r == 0 && cred.pid > 0).then_some(cred.pid)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn flags_are_not_words_and_unknown_ones_are_errors() {
+        assert_eq!(
+            words("toggle", &args(&["--center"])).unwrap(),
+            Vec::<&str>::new()
+        );
+        assert_eq!(
+            words("toggle", &args(&["--center", "screen"])).unwrap(),
+            ["screen"]
+        );
+        assert!(words("list", &args(&["--jsn"])).is_err());
+        assert!(words("stop", &args(&["--json"])).is_err());
+    }
 }
