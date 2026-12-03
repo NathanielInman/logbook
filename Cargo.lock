@@ -882,7 +882,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "logbook"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "bar-anchor",
@@ -898,7 +898,7 @@ dependencies = [
 
 [[package]]
 name = "logbook-board"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "async-channel",
  "bar-anchor",
@@ -910,7 +910,7 @@ dependencies = [
 
 [[package]]
 name = "logbook-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "bar-anchor",
