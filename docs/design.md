@@ -266,7 +266,9 @@ fails with its exit status.
 A PipeWire thread follows the registry: nodes, links and clients. A user of
 the mic is a `Stream/Input/Audio` node, or one with no class (a JACK client),
 without `stream.monitor = true` (peak meters), linked from an `Audio/Source*` or `Audio/Duplex` node. A stream
-linked from a sink's monitor (wf-recorder, a visualizer) is not on the mic.
+linked from a sink's monitor (wf-recorder, a visualizer) is not on the mic,
+and neither are the session manager's own (`Stream/Input/Audio/Internal`, an
+interface's inputs being split).
 Capture streams are bound for their info, which names the process behind a
 pipewire-pulse stream (`application.process.binary`, `application.process.id`).
 A native client's process is its `pipewire.sec.pid`, which it cannot change.

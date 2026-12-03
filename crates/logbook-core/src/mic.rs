@@ -48,9 +48,12 @@ impl Node {
     }
 
     /// Whether it records audio. JACK clients and filters have no class;
-    /// being linked from a microphone is what makes them count.
+    /// being linked from a microphone is what makes them count. The session
+    /// manager's own streams (`Stream/Input/Audio/Internal`) hold an
+    /// interface open to split its inputs into sources, with no app behind
+    /// them; an app on one of those is linked from that source.
     pub fn may_capture(&self) -> bool {
-        self.class.is_empty() || self.class.starts_with("Stream/Input/Audio")
+        self.class.is_empty() || self.class == "Stream/Input/Audio"
     }
 
     pub fn is_capture_stream(&self) -> bool {
@@ -168,9 +171,13 @@ pub fn users(
     out
 }
 
-/// voxtype itself, not anything with the word in its name.
+/// voxtype itself, not anything with the word in its name. Its package runs
+/// the build that fits the processor: `voxtype-avx512`, `voxtype-vulkan`.
 fn is_voxtype(n: &Node) -> bool {
-    let is = |s: &str| s.eq_ignore_ascii_case("voxtype");
+    let is = |s: &str| {
+        let s = s.to_lowercase();
+        s == "voxtype" || s.starts_with("voxtype-")
+    };
     if !n.binary.is_empty() {
         return is(&n.binary);
     }
@@ -508,6 +515,8 @@ mod tests {
             ..Default::default()
         };
         assert!(is_voxtype(&n("voxtype", "", "")));
+        assert!(is_voxtype(&n("voxtype-avx512", "", "")));
+        assert!(is_voxtype(&n("", "PipeWire ALSA [voxtype-avx512]", "")));
         assert!(is_voxtype(&n(
             "",
             "PipeWire ALSA [voxtype]",
@@ -515,6 +524,33 @@ mod tests {
         )));
         assert!(!is_voxtype(&n("chrome", "voxtype", "voxtype")));
         assert!(!is_voxtype(&n("", "not-voxtype-really", "spy")));
+    }
+
+    #[test]
+    fn the_session_managers_own_streams_do_not_count() {
+        let (mut nodes, mut links) = graph();
+        // WirePlumber splitting a Scarlett Solo's inputs, as it is here.
+        nodes.insert(
+            300,
+            Node::from_props([
+                ("client.id", "55"),
+                (
+                    "node.description",
+                    "Split Scarlett Solo 4th Gen Input 1 Inst/Line",
+                ),
+                (
+                    "node.name",
+                    "alsa_input.usb-Focusrite_Scarlett_Solo_4th_Gen-00.HiFi__Mic1__source.split",
+                ),
+                ("media.class", "Stream/Input/Audio/Internal"),
+            ]),
+        );
+        links.push(Link {
+            output: 50,
+            input: 300,
+        });
+        let u = users(&nodes, &links, &HashMap::new(), &[], false, |_, _| false);
+        assert!(u.iter().all(|x| !x.name.contains("split")), "{u:#?}");
     }
 
     #[test]
