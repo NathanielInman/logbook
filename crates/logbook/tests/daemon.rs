@@ -468,6 +468,10 @@ fn a_broken_config_changes_nothing_mid_meeting() {
     std::fs::write(r.root.join("cfg/config.toml"), "[meeting\n").unwrap();
     r.until("the error shows", |r| r.snap()["config_error"].is_string());
     r.until("the second chunk", |r| r.snap()["meeting"]["chunk"] == 2);
+    // The recorder logs its arguments once it runs, a moment after it starts.
+    r.until("its recorder runs", |r| {
+        r.read("ctl/pw-record.log").lines().count() == 2
+    });
     let log = r.read("ctl/pw-record.log");
     assert_eq!(log.matches("--target usb_mic").count(), 2, "{log}");
     r.cmd("stop", "meeting");
@@ -484,6 +488,10 @@ fn a_saved_config_does_not_move_a_meeting_to_another_mic() {
     r.meeting();
     r.config("dnd = false\nsource = \"webcam\"\nchunk = 10");
     r.until("the second chunk", |r| r.snap()["meeting"]["chunk"] == 2);
+    // The recorder logs its arguments once it runs, a moment after it starts.
+    r.until("its recorder runs", |r| {
+        r.read("ctl/pw-record.log").lines().count() == 2
+    });
     let log = r.read("ctl/pw-record.log");
     assert_eq!(log.matches("--target usb_mic").count(), 2, "{log}");
 }
