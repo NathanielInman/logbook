@@ -4,7 +4,7 @@
 //! dictation. Four tabs: Now, Recordings, Transcripts, Dictations.
 
 use crate::meter::Meter;
-use bar_anchor::drawer::{self as shell, Close, Opening, Options, ToggleAction};
+use bar_anchor::drawer::{self as shell, Close, Opening, Options, Presence, ToggleAction};
 use bar_anchor::Anchor;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -22,6 +22,8 @@ use std::time::Duration;
 pub enum Msg {
     /// Another app's drawer opened: close this one.
     OtherDrawerOpened,
+    /// The link to the daemon is up (again).
+    Connected,
     Event(Event),
     /// The daemon went away.
     Disconnected,
@@ -219,7 +221,6 @@ pub struct Board {
     /// The window, the stage that places the panel, its open motion and the
     /// click-outside watch.
     shell: Rc<shell::Drawer>,
-    panel: gtk::Box,
     snap: RefCell<Option<Snapshot>>,
     cfg: RefCell<Config>,
     /// The daemon's clock minus ours, so clocks match the bar's.
@@ -247,15 +248,13 @@ pub struct Board {
     meter: Meter,
     meter_path: RefCell<Option<String>>,
     eta: RefCell<Option<(gtk::Label, Job)>>,
-    /// The daemon answers.
-    online: Cell<bool>,
     /// What the user last asked for that did not work, until the drawer
     /// closes.
     failed: RefCell<Option<String>>,
     /// The key held down, so its repeats do not start and stop recordings.
     held: Cell<Option<gdk::Key>>,
-    /// The clocks' timer, while the drawer is open.
-    ticking: RefCell<Option<glib::SourceId>>,
+    /// A screenshot is being taken: nothing moves.
+    still: Cell<bool>,
     app: gtk::Application,
     tx: async_channel::Sender<Msg>,
 }
@@ -375,7 +374,6 @@ impl Board {
         bar_anchor::look::set_font(cfg.theme.font.as_deref());
         let d = Rc::new(Board {
             shell,
-            panel: panel.clone(),
             snap: RefCell::new(None),
             cfg: RefCell::new(cfg),
             skew: Cell::new(0.0),
@@ -398,10 +396,9 @@ impl Board {
             meter: Meter::new(),
             meter_path: RefCell::new(None),
             eta: RefCell::new(None),
-            online: Cell::new(false),
             failed: RefCell::new(None),
             held: Cell::new(None),
-            ticking: RefCell::new(None),
+            still: Cell::new(false),
             app: app.clone(),
             tx,
         });
@@ -410,12 +407,24 @@ impl Board {
     }
 
     fn connect(self: &Rc<Self>) {
-        // A close from the shell itself (a click outside) is heard here, so
-        // the daemon learns of it.
+        // The daemon scans for the drawer while it is open, and hears so
+        // again when it comes back.
+        self.shell.set_presence(Presence::new(|visible| {
+            let _ = logbook_core::protocol::request(&Request::BoardVisible { visible });
+        }));
+        // What went wrong is said until the drawer closes.
         let w = Rc::downgrade(self);
         self.shell.on_close(move |_| {
             if let Some(d) = w.upgrade() {
-                d.tell(Request::BoardVisible { visible: false });
+                d.failed.borrow_mut().take();
+                d.held.set(None);
+            }
+        });
+        // Moves the clocks and the level meter between snapshots.
+        let w = Rc::downgrade(self);
+        self.shell.every(Duration::from_millis(100), move || {
+            if let Some(d) = w.upgrade() {
+                d.tick();
             }
         });
         for (i, t) in self.tabs.iter().enumerate() {
@@ -451,27 +460,6 @@ impl Board {
         }
     }
 
-    /// Moves the clocks and the level meter between snapshots, while the
-    /// drawer is open.
-    fn start_ticking(self: &Rc<Self>) {
-        if self.ticking.borrow().is_some() {
-            return;
-        }
-        let w = Rc::downgrade(self);
-        let id = glib::timeout_add_local(Duration::from_millis(100), move || {
-            let Some(d) = w.upgrade() else {
-                return glib::ControlFlow::Break;
-            };
-            if !d.shell.is_open() {
-                d.ticking.borrow_mut().take();
-                return glib::ControlFlow::Break;
-            }
-            d.tick();
-            glib::ControlFlow::Continue
-        });
-        *self.ticking.borrow_mut() = Some(id);
-    }
-
     /// Asks the daemon for something, and shows why it did not work.
     fn ask(&self, req: Request) {
         let tx = self.tx.clone();
@@ -483,13 +471,6 @@ impl Board {
             if let Some(e) = said {
                 let _ = tx.send_blocking(Msg::Problem(e));
             }
-        });
-    }
-
-    /// Tells the daemon something it need not answer.
-    fn tell(&self, req: Request) {
-        std::thread::spawn(move || {
-            let _ = logbook_core::protocol::request(&req);
         });
     }
 
@@ -538,12 +519,12 @@ impl Board {
     }
 
     /// Opens on the given tab, waits for the daemon's snapshot and the
-    /// open animation, writes the panel to a PNG and quits. A development
-    /// aid: run it under `GDK_BACKEND=broadway` to see the drawer without a
-    /// compositor.
-    pub fn render_to(self: &Rc<Self>, path: PathBuf, tab: usize, app: gtk::Application) {
+    /// open motion, writes the panel to a PNG and quits (`Drawer::shoot`).
+    /// A development aid: run it under `GDK_BACKEND=broadway` to see the
+    /// drawer without a compositor.
+    pub fn shoot(self: &Rc<Self>, path: PathBuf, tab: usize, app: gtk::Application) {
         // Nothing draws a headless display, so its frame clock never ticks
-        // and any animation would stay at its first frame.
+        // and the pages' crossfade would stay at its first frame.
         if let Some(s) = gtk::Settings::default() {
             s.set_gtk_enable_animations(false);
         }
@@ -555,48 +536,21 @@ impl Board {
             // which a headless display would otherwise never ask for.
             d.select((tab + 1) % TABS.len());
             d.select(tab);
-            let tries = Rc::new(Cell::new(0u32));
+            // The level meter fills for a second, then the clocks and the
+            // meter stop: each tick would throw away the frame being taken.
             let w = Rc::downgrade(&d);
-            glib::timeout_add_local(Duration::from_millis(400), move || {
-                let Some(d) = w.upgrade() else {
-                    return glib::ControlFlow::Break;
-                };
-                d.shell.spring().settle();
-                let p = gtk::WidgetPaintable::new(Some(&d.panel));
-                let (pw, ph) = (d.panel.width() as f64, d.panel.height() as f64);
-                let snap = gtk::Snapshot::new();
-                p.snapshot(&snap, pw, ph);
-                // The first frames of a headless display can come back
-                // empty; try again for a few seconds.
-                let Some(node) = snap.to_node() else {
-                    tries.set(tries.get() + 1);
-                    if tries.get() < 15 {
-                        d.shell.window().queue_draw();
-                        return glib::ControlFlow::Continue;
-                    }
-                    eprintln!("logbook-board: could not render the panel: nothing to draw");
-                    app.quit();
-                    return glib::ControlFlow::Break;
-                };
-                // A Cairo renderer needs no surface, so this works on any
-                // backend.
-                let r = gtk::gsk::CairoRenderer::new();
-                let saved = r
-                    .realize(None::<&gdk::Surface>)
-                    .map_err(|e| e.to_string())
-                    .and_then(|_| {
-                        let t = r.render_texture(node, None);
-                        r.unrealize();
-                        t.save_to_png(&path).map_err(|e| e.to_string())
-                    });
-                match saved {
-                    Ok(()) => eprintln!("logbook-board: wrote {}", path.display()),
-                    Err(e) => eprintln!("logbook-board: could not render the panel: {e}"),
+            glib::timeout_add_local_once(Duration::from_millis(1000), move || {
+                if let Some(d) = w.upgrade() {
+                    d.still.set(true);
                 }
-                app.quit();
-                glib::ControlFlow::Break
             });
+            d.shell.shoot(path, Duration::from_millis(1200), app);
         });
+    }
+
+    /// Leaves, giving the mouse binds back to the compositor first.
+    pub fn quit(&self) {
+        self.shell.quit(&self.app);
     }
 
     fn select(&self, i: usize) {
@@ -619,19 +573,16 @@ impl Board {
     pub fn handle(self: &Rc<Self>, msg: Msg) {
         match msg {
             Msg::OtherDrawerOpened => self.hide(Close::OtherDrawer),
+            // A daemon that came back has not scanned for us yet.
+            Msg::Connected => self.shell.reconnected(),
             Msg::Event(Event::Snapshot { snapshot }) => {
                 self.skew.set(snapshot.now - logbook_core::now());
                 *self.snap.borrow_mut() = Some(*snapshot);
-                if !self.online.replace(true) && self.shell.is_open() {
-                    // A daemon that came back has not scanned for us yet.
-                    self.tell(Request::BoardVisible { visible: true });
-                }
                 if self.shell.is_open() {
                     self.render();
                 }
             }
             Msg::Disconnected => {
-                self.online.set(false);
                 // Nothing it said still holds: its recorders went with it.
                 *self.snap.borrow_mut() = None;
                 if self.shell.is_open() {
@@ -644,7 +595,7 @@ impl Board {
                     self.render();
                 }
             }
-            Msg::Quit => self.app.quit(),
+            Msg::Quit => self.quit(),
             Msg::Event(Event::Show { anchor }) => self.show(anchor),
             Msg::Event(Event::Toggle { anchor }) => match self.shell.toggle(true) {
                 ToggleAction::Hide => self.hide(Close::Asked),
@@ -704,18 +655,12 @@ impl Board {
     }
 
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
-        let opened = self.shell.open(anchor, |opening| {
+        self.shell.open(anchor, |opening| {
             if opening == Opening::Fresh {
-                self.held.set(None);
-                self.failed.borrow_mut().take();
                 self.select(0);
             }
             self.render();
         });
-        if opened == Opening::Fresh {
-            self.start_ticking();
-            self.tell(Request::BoardVisible { visible: true });
-        }
     }
 
     fn hide(self: &Rc<Self>, why: Close) {
@@ -742,6 +687,9 @@ impl Board {
     }
 
     fn tick(&self) {
+        if self.still.get() {
+            return;
+        }
         let t = self.now();
         for c in self.clocks.borrow().iter() {
             c.label.set_label(&clock(t - c.since));

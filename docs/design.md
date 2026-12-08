@@ -119,7 +119,8 @@ itself and closed if it opens after all.
 Installing over a running program makes Linux call it
 `/path/logbook (deleted)`; the daemon and the bar start what is at the path.
 A drawer whose program was replaced quits when its daemon goes, so the next
-open starts the new one.
+open starts the new one. Every way the drawer leaves (that, SIGTERM or
+SIGINT) gives Hyprland's mouse binds back first (`Drawer::quit`).
 
 ## Recordings
 
@@ -438,8 +439,11 @@ reaches it the same way.
 
 Replies are `{"ok":true,"message":"..."}` or `{"ok":false,"error":"..."}`.
 Board events: `{"event":"snapshot","snapshot":{...}}`, `show`, `toggle`,
-`hide`. A drawer skips an event it does not know. When the connection ends it
-shows that it is offline and nothing else.
+`hide`. A drawer skips an event it does not know (`bar_anchor::link`). When
+the connection ends it shows that it is offline and nothing else, and tries
+again every 800 ms. It sends `board_visible` when it opens and closes, and
+`board_visible` `true` again when the daemon comes back while it is open. The
+clocks and the level meter move only while it is open.
 
 A start that fails is an error reply, the snapshot's `problem` and a
 notification, since a key bind has no terminal.
