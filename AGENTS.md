@@ -33,7 +33,8 @@ for whatever you change.
 `cargo build --workspace --locked`, `cargo test --workspace --locked` and
 `cargo clippy --workspace --all-targets -- -D warnings`. The `pipewire`
 crate needs libpipewire's headers and libclang; the drawer needs
-gtk4-layer-shell. `.github/scripts/libraries.sh` is how CI gets them.
+gtk4-layer-shell. CI gets them with bar-anchor's `gtk4-layer-shell` action
+and its extra apt packages.
 
 `crates/logbook/tests/daemon.rs` runs the real daemon with made-up recorders,
 Switchyard and desktop tools. Change how recordings start, stop or survive
@@ -73,6 +74,9 @@ The tests' PipeWire graphs are made up and reviewers run with PipeWire pointed
 at nothing, so neither sees what a real machine has. 0.4.0 passed both and put
 three 85-character node names in the bar.
 
+- The release is bar-anchor's shared workflow (`.github/workflows/release.yml`
+  calls it); a follow-up job attests the tarballs. It checks that the tag is
+  the workspace version, so bump that first.
 - Build `--release` and run `scripts/live-check.sh` before tagging. It runs
   the build beside the installed daemon on the real graph and fails when they
   disagree on who has the mic. Not optional after a change to `mic.rs`,
@@ -128,7 +132,9 @@ The suite targets Linux, Windows and macOS. `platforms` in
 what a port still owes; CI and the pre-push hook hold it to `platforms`.
 
 - Turn the hook on once per clone: `git config core.hooksPath .githooks`.
-  Before a push it runs clippy for every platform listed (needs
+  It is a verbatim copy of bar-anchor's `tools/pre-push`: change it there and
+  copy it back. Before a push it runs rustfmt, then clippy for every platform
+  listed, the host natively (needs
   `rustup target add x86_64-pc-windows-gnu aarch64-apple-darwin` and, for
   crates with C code, `mingw-w64-gcc`). A failure there is a broken build on
   that platform: fix it, don't push past it with `--no-verify`.

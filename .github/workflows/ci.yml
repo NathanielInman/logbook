@@ -51,18 +51,17 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Format
         run: cargo fmt --all -- --check
+      # gtk4-layer-shell for the drawer, and PipeWire's headers and libclang,
+      # which the pipewire crate's bindings are generated from. The action
+      # points pkg-config at them for the rest of the job.
       - name: Linux libraries
         if: runner.os == 'Linux'
-        run: .github/scripts/libraries.sh
+        uses: NathanielInman/bar-anchor/.github/actions/gtk4-layer-shell@v0.4.0
+        with:
+          packages: libpipewire-0.3-dev libspa-0.2-dev clang libclang-dev
       - name: Build
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo build --workspace --locked
       - name: Test
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo test --workspace --locked
       - name: Clippy
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo clippy --workspace --all-targets --locked -- -D warnings

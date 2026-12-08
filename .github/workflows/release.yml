@@ -5,80 +5,41 @@ on:
     tags: ["v*"]
 
 # Only the job that publishes may write: the build runs every dependency's
-# build script. Actions are pinned to commits, and nothing is cached.
+# build script. bar-anchor's shared release checks the tag against the
+# version, builds both Linux targets, packs and checksums them and
+# publishes; nothing is cached.
 permissions:
   contents: read
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
-  build:
-    name: build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: stable
-          targets: ${{ matrix.target }}
-      - name: Libraries
-        run: .github/scripts/libraries.sh
-      - name: Build
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/aarch64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
-        run: cargo build --release --locked --target ${{ matrix.target }} -p logbook -p logbook-board
-      - name: Package
-        run: |
-          mkdir dist
-          for b in logbook logbook-board; do cp "target/${{ matrix.target }}/release/$b" dist/; done
-          cp README.md LICENSE dist/
-          tar -czf "logbook-${{ matrix.target }}.tar.gz" -C dist .
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: logbook-${{ matrix.target }}
-          path: logbook-${{ matrix.target }}.tar.gz
-
   release:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    uses: NathanielInman/bar-anchor/.github/workflows/release.yml@v0.4.0
     permissions:
       contents: write
+    with:
+      name: logbook
+      bins: logbook logbook-board
+      build-args: -p logbook -p logbook-board
+      # PipeWire's headers and libclang, for the pipewire crate's bindings.
+      apt-packages: libpipewire-0.3-dev libspa-0.2-dev clang libclang-dev
+      cache: false
+
+  # `gh attestation verify <file> --repo NathanielInman/logbook` shows that a
+  # tarball was built here, from this tag.
+  attest:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
+          pattern: logbook-*
           path: artifacts
           merge-multiple: true
-      - name: Checksums
-        run: |
-          cd artifacts
-          sha256sum logbook-* > SHA256SUMS
-          cat SHA256SUMS
-      # `gh attestation verify <file> --repo NathanielInman/logbook` shows
-      # that a tarball was built here, from this tag.
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: artifacts/logbook-*.tar.gz
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/* \
-            --title "Logbook ${GITHUB_REF_NAME#v}" \
-            --generate-notes \
-            --verify-tag
