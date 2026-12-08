@@ -29,8 +29,8 @@ pub enum Msg {
     Problem(String),
     /// The program was replaced and its daemon went away.
     Quit,
-    /// A watched stylesheet or the config changed.
-    Restyle,
+    /// The config changed.
+    Reload,
 }
 
 const MIC: &str = "\u{f036c}";
@@ -48,6 +48,9 @@ const KEYBOARD: &str = "\u{f030c}";
 const PAUSE: &str = "\u{f03e4}";
 const RESUME: &str = "\u{f040a}";
 const SEARCH: &str = "\u{f0349}";
+
+/// Logbook's own widgets, over bar-anchor's look.
+const APP_CSS: &str = include_str!("style.css");
 
 const TABS: [&str; 4] = ["Now", "Recordings", "Transcripts", "Dictations"];
 
@@ -99,7 +102,7 @@ fn lab_row(left: &str, right: &str) -> gtk::Box {
 
 fn card(classes: &[&str]) -> gtk::Box {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 7);
-    b.add_css_class("card");
+    b.add_css_class("tile");
     for c in classes {
         b.add_css_class(c);
     }
@@ -173,15 +176,19 @@ fn live_sig(s: &Snapshot) -> String {
     )
 }
 
+/// The palette's state class for the lamp: on air and dictation are red,
+/// saving and transcribing amber, another app on the mic frost.
+fn lamp_class(lamp: Lamp) -> &'static str {
+    match lamp {
+        Lamp::Recording | Lamp::Dictating => "stop",
+        Lamp::Processing | Lamp::Transcribing => "caution",
+        Lamp::Mic => "frost",
+        Lamp::Off => "idle",
+    }
+}
+
 fn set_state_class(w: &impl IsA<gtk::Widget>, state: &str) {
-    for c in [
-        "recording",
-        "dictating",
-        "processing",
-        "transcribing",
-        "mic",
-        "off",
-    ] {
+    for c in ["go", "caution", "stop", "frost", "violet", "idle"] {
         w.remove_css_class(c);
     }
     w.add_css_class(state);
@@ -265,7 +272,7 @@ impl Board {
         let (cfg, _) = Config::load();
 
         // ---- header
-        let lamp = label("\u{25cf}", &["lamp", "off"]);
+        let lamp = label("\u{25cf}", &["lamp", "idle"]);
         lamp.set_valign(gtk::Align::Center);
         let brand = label("LOGBOOK", &["brand"]);
         let sub = label("", &["sub"]);
@@ -274,14 +281,15 @@ impl Board {
         who.append(&brand);
         who.append(&sub);
         who.set_hexpand(true);
-        let chip = label("off air", &["chip", "off"]);
+        let chip = label("off air", &["chip", "idle"]);
         chip.set_valign(gtk::Align::Center);
         let header = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        header.add_css_class("header");
         header.append(&lamp);
         header.append(&who);
         header.append(&chip);
 
-        let notice = label("", &["notice"]);
+        let notice = label("", &["notice", "error"]);
         notice.set_wrap(true);
         notice.set_visible(false);
 
@@ -334,7 +342,7 @@ impl Board {
 
         let foot = label(
             "1-4 tabs \u{b7} r record meeting \u{b7} m mark \u{b7} s screen \u{b7} Esc close",
-            &["foot"],
+            &["footer"],
         );
 
         let panel = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -358,7 +366,13 @@ impl Board {
                 ..Options::new("logbook", "Logbook")
             },
         );
-        shell.window().add_css_class("logbook");
+        bar_anchor::look::install(
+            shell.window(),
+            "logbook",
+            APP_CSS,
+            Some(logbook_core::paths::style_file()),
+        );
+        bar_anchor::look::set_font(cfg.theme.font.as_deref());
         let d = Rc::new(Board {
             shell,
             panel: panel.clone(),
@@ -592,6 +606,13 @@ impl Board {
                 t.set_active(true);
             }
         }
+        for (n, t) in self.tabs.iter().enumerate() {
+            if n == i {
+                t.add_css_class("active");
+            } else {
+                t.remove_css_class("active");
+            }
+        }
         self.pages.set_visible_child_name(&i.to_string());
     }
 
@@ -631,9 +652,9 @@ impl Board {
                 ToggleAction::Ignore => {}
             },
             Msg::Event(Event::Hide) => self.hide(Close::Asked),
-            Msg::Restyle => {
-                crate::linux::apply_styles();
+            Msg::Reload => {
                 let (cfg, _) = Config::load();
+                bar_anchor::look::set_font(cfg.theme.font.as_deref());
                 self.shell
                     .set_geometry(cfg.drawer.width, cfg.drawer.max_height, cfg.drawer.gap);
                 *self.cfg.borrow_mut() = cfg;
@@ -768,7 +789,7 @@ impl Board {
             .or_else(|| s.problem.clone());
         self.notice.set_label(said.as_deref().unwrap_or(""));
         self.notice.set_visible(said.is_some());
-        let state = s.lamp.as_str();
+        let state = lamp_class(s.lamp);
         set_state_class(&self.lamp, state);
         set_state_class(&self.chip, state);
         self.chip.set_label(match s.lamp {
@@ -808,8 +829,8 @@ impl Board {
     /// No daemon: nothing records, and nothing here is known.
     fn render_offline(self: &Rc<Self>) {
         self.sub.set_label("waiting for the daemon");
-        set_state_class(&self.lamp, "off");
-        set_state_class(&self.chip, "off");
+        set_state_class(&self.lamp, "idle");
+        set_state_class(&self.chip, "idle");
         self.chip.set_label("offline");
         self.notice.set_visible(false);
         // Every part is built again from the next snapshot.
@@ -851,7 +872,7 @@ impl Board {
         *self.meter_path.borrow_mut() = None;
 
         if let Some(m) = &s.meeting {
-            let c = card(&["live", "rec"]);
+            let c = card(&["live", "stop"]);
             c.append(&lab_row(
                 &format!("Meeting \u{b7} chunk {} \u{b7} {}", m.chunk, m.source),
                 if m.stopping {
@@ -863,7 +884,7 @@ impl Board {
                 },
             ));
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-            let big = label(&clock(self.now() - m.started), &["big", "rec"]);
+            let big = label(&clock(self.now() - m.started), &["big", "stop"]);
             big.set_hexpand(true);
             clocks.push(Clock {
                 label: big.clone(),
@@ -889,7 +910,7 @@ impl Board {
                 ));
             }
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            btns.add_css_class("btns");
+            btns.add_css_class("actions");
             let stop = button(STOP, "Stop", &["danger"]);
             self.bind(&stop, |d| {
                 d.ask(Request::Stop {
@@ -907,19 +928,19 @@ impl Board {
             self.live.append(&c);
         }
         if let Some(x) = &s.screen {
-            let c = card(&["live", "rec"]);
+            let c = card(&["live", "stop"]);
             c.append(&lab_row(
                 &format!("Screen \u{b7} {}", x.geometry),
                 if s.dnd_held { "dnd on" } else { "" },
             ));
-            let big = label(&clock(self.now() - x.started), &["big", "rec"]);
+            let big = label(&clock(self.now() - x.started), &["big", "stop"]);
             clocks.push(Clock {
                 label: big.clone(),
                 since: x.started,
             });
             c.append(&big);
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            btns.add_css_class("btns");
+            btns.add_css_class("actions");
             let stop = button(STOP, "Stop", &["danger"]);
             self.bind(&stop, |d| {
                 d.ask(Request::Stop {
@@ -931,7 +952,7 @@ impl Board {
             self.live.append(&c);
         }
         for x in &s.saving {
-            let c = card(&["live", "busy"]);
+            let c = card(&["live", "caution"]);
             c.append(&lab_row("Screen \u{b7} saving", "loudness pass"));
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let sp = gtk::Spinner::new();
@@ -942,7 +963,7 @@ impl Board {
             self.live.append(&c);
         }
         if matches!(s.dictation, Dictation::Recording | Dictation::Transcribing) {
-            let c = card(&["live", "rec"]);
+            let c = card(&["live", "stop"]);
             let typing = s.dictation == Dictation::Transcribing;
             c.append(&lab_row(
                 "Dictation \u{b7} voxtype",
@@ -958,7 +979,7 @@ impl Board {
             ));
             if !typing {
                 let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                btns.add_css_class("btns");
+                btns.add_css_class("actions");
                 let stop = button(STOP, "Stop", &["danger"]);
                 self.bind(&stop, |d| d.launch("voxtype", &["record", "stop"]));
                 btns.append(&stop);
@@ -990,7 +1011,7 @@ impl Board {
             t.set_wrap(true);
             c.append(&t);
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            btns.add_css_class("btns");
+            btns.add_css_class("actions");
             let meet = button(PEOPLE, "Record meeting", &["primary"]);
             self.bind(&meet, |d| {
                 d.ask(Request::Start {
@@ -1030,7 +1051,7 @@ impl Board {
         c.append(&lab_row("Also using the mic", &names.join(" \u{b7} ")));
         for u in others {
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            row.append(&label(MIC, &["glyph", "mic"]));
+            row.append(&label(MIC, &["glyph", "frost"]));
             let name = if u.app.is_empty() || u.app.eq_ignore_ascii_case(&u.name) {
                 u.name.clone()
             } else {
@@ -1066,7 +1087,7 @@ impl Board {
         let Some(j) = job else {
             return;
         };
-        let c = card(&["busy"]);
+        let c = card(&["caution"]);
         let runner = match j.runner.as_deref() {
             Some("switchyard") => "switchyard",
             Some(_) => "lowprio",
@@ -1091,7 +1112,7 @@ impl Board {
         let w = label(&what, &[]);
         w.set_hexpand(true);
         row.append(&w);
-        let eta = label("", &["busy-text"]);
+        let eta = label("", &["caution"]);
         row.append(&eta);
         c.append(&row);
         let bar = gtk::ProgressBar::new();
@@ -1114,7 +1135,7 @@ impl Board {
     /// One recording as a row with its buttons.
     fn row(self: &Rc<Self>, r: &Recording, now: f64) -> gtk::Box {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        row.add_css_class("item");
+        row.add_css_class("row");
         let (glyph, kind) = match r.kind {
             Kind::Meeting => (PEOPLE, "Meeting"),
             Kind::Screen => (SCREEN, "Screen"),
@@ -1156,23 +1177,23 @@ impl Board {
         match r.kind {
             Kind::Meeting => {
                 if let Some(tp) = r.transcript_path.clone() {
-                    let b = button(COPY, "Copy", &["small"]);
+                    let b = button(COPY, "Copy", &["flat-chip"]);
                     b.set_tooltip_text(Some("Copy the transcript"));
                     self.bind(&b, move |d| d.copy(&tp));
                     row.append(&b);
                 } else if matches!(r.transcript, Transcript::Missing | Transcript::Failed) {
-                    let b = button(DOC, "Transcribe", &["small"]);
+                    let b = button(DOC, "Transcribe", &["flat-chip"]);
                     let p = path.clone();
                     self.bind(&b, move |d| d.ask(Request::Queue { dir: p.clone() }));
                     row.append(&b);
                 }
-                let b = button(FOLDER, "", &["small", "icon"]);
+                let b = button(FOLDER, "", &["flat-chip", "icon"]);
                 b.set_tooltip_text(Some("Open the folder"));
                 self.bind(&b, move |d| d.launch("xdg-open", &[&path]));
                 row.append(&b);
             }
             Kind::Screen => {
-                let b = button(PLAY, "Open", &["small"]);
+                let b = button(PLAY, "Open", &["flat-chip"]);
                 let p = path.clone();
                 self.bind(&b, move |d| d.launch("xdg-open", &[&p]));
                 row.append(&b);
@@ -1180,7 +1201,7 @@ impl Board {
                     .parent()
                     .map(|d| d.display().to_string())
                     .unwrap_or_default();
-                let b = button(FOLDER, "", &["small", "icon"]);
+                let b = button(FOLDER, "", &["flat-chip", "icon"]);
                 b.set_tooltip_text(Some("Open the folder"));
                 self.bind(&b, move |d| d.launch("xdg-open", &[&dir]));
                 row.append(&b);
@@ -1288,8 +1309,8 @@ impl Board {
             ));
             for j in waiting {
                 let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-                row.add_css_class("item");
-                row.append(&label(DOC, &["glyph", "busy-text"]));
+                row.add_css_class("row");
+                row.append(&label(DOC, &["glyph", "caution"]));
                 let text = gtk::Box::new(gtk::Orientation::Vertical, 1);
                 text.set_hexpand(true);
                 text.append(&label(
@@ -1307,7 +1328,7 @@ impl Board {
                 text.append(&label(&what, &["dim", "small"]));
                 row.append(&text);
                 if j.state == JobState::Queued {
-                    let b = button(CLOSE, "", &["small", "icon"]);
+                    let b = button(CLOSE, "", &["flat-chip", "icon"]);
                     b.set_tooltip_text(Some("Take it off the queue"));
                     let dir = j.dir.clone();
                     self.bind(&b, move |d| d.ask(Request::Forget { dir: dir.clone() }));
@@ -1320,8 +1341,8 @@ impl Board {
             self.transcripts.append(&lab_row("Failed", ""));
             for j in failed {
                 let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-                row.add_css_class("item");
-                row.append(&label(DOC, &["glyph", "bad"]));
+                row.add_css_class("row");
+                row.append(&label(DOC, &["glyph", "stop"]));
                 let text = gtk::Box::new(gtk::Orientation::Vertical, 1);
                 text.set_hexpand(true);
                 text.append(&label(
@@ -1333,11 +1354,11 @@ impl Board {
                 e.set_wrap_mode(gtk::pango::WrapMode::WordChar);
                 text.append(&e);
                 row.append(&text);
-                let b = button(RETRY, "Retry", &["small"]);
+                let b = button(RETRY, "Retry", &["flat-chip"]);
                 let dir = j.dir.clone();
                 self.bind(&b, move |d| d.ask(Request::Queue { dir: dir.clone() }));
                 row.append(&b);
-                let b = button(CLOSE, "", &["small", "icon"]);
+                let b = button(CLOSE, "", &["flat-chip", "icon"]);
                 b.set_tooltip_text(Some("Dismiss"));
                 let dir = j.dir.clone();
                 self.bind(&b, move |d| d.ask(Request::Forget { dir: dir.clone() }));
@@ -1382,10 +1403,10 @@ impl Board {
     /// Copy and Type it again. voxtype does both, from its own history.
     fn dictation_row(self: &Rc<Self>, e: &Dictated, now: f64) -> gtk::Box {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        row.add_css_class("item");
+        row.add_css_class("row");
         row.append(&label(
             MIC,
-            &["glyph", if e.delivered() { "kind" } else { "bad" }],
+            &["glyph", if e.delivered() { "kind" } else { "stop" }],
         ));
         let text = gtk::Box::new(gtk::Orientation::Vertical, 1);
         text.set_hexpand(true);
@@ -1420,12 +1441,12 @@ impl Board {
         text.append(&sl);
         row.append(&text);
         if !e.text.is_empty() {
-            let b = button(COPY, "Copy", &["small"]);
+            let b = button(COPY, "Copy", &["flat-chip"]);
             b.set_valign(gtk::Align::Center);
             let id = e.id.clone();
             self.bind(&b, move |d| d.launch("voxtype", &["history", "copy", &id]));
             row.append(&b);
-            let b = button(KEYBOARD, "", &["small", "icon"]);
+            let b = button(KEYBOARD, "", &["flat-chip", "icon"]);
             b.set_valign(gtk::Align::Center);
             b.set_tooltip_text(Some("Type it again where you were"));
             let id = e.id.clone();
@@ -1497,7 +1518,7 @@ impl Board {
             l.set_wrap(true);
             c.append(&l);
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            btns.add_css_class("btns");
+            btns.add_css_class("actions");
             let b = if h.enabled {
                 let b = button(RESUME, "Resume", &["primary"]);
                 self.bind(&b, |d| d.history_then_rescan(&["resume"]));
@@ -1543,8 +1564,8 @@ impl Board {
 
         if h.enabled {
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            btns.add_css_class("btns");
-            let b = button(SEARCH, "Search and correct", &["small"]);
+            btns.add_css_class("actions");
+            let b = button(SEARCH, "Search and correct", &["flat-chip"]);
             b.set_tooltip_text(Some("voxtype's history window"));
             self.bind(&b, |d| {
                 d.hide(Close::Asked);
@@ -1552,7 +1573,7 @@ impl Board {
             });
             btns.append(&b);
             if !h.paused {
-                let b = button(PAUSE, "Pause", &["small"]);
+                let b = button(PAUSE, "Pause", &["flat-chip"]);
                 b.set_tooltip_text(Some("Keep nothing you dictate until you resume"));
                 self.bind(&b, |d| d.history_then_rescan(&["pause"]));
                 btns.append(&b);

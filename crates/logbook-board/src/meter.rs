@@ -1,6 +1,6 @@
 //! The level meter on the live card: the loudness of the last moments of
 //! the chunk being written, as a row of bars that scroll left. The color is
-//! the widget's CSS `color`, so the theme decides it.
+//! the widget's CSS `color` (`.meter.stop` in bar-anchor's look).
 
 use gtk::prelude::*;
 use std::cell::RefCell;
@@ -18,7 +18,9 @@ pub struct Meter {
 impl Meter {
     pub fn new() -> Meter {
         let area = gtk::DrawingArea::new();
+        // On air: the record color.
         area.add_css_class("meter");
+        area.add_css_class("stop");
         area.set_content_height(26);
         area.set_content_width(BARS as i32 * 6);
         area.set_valign(gtk::Align::Center);

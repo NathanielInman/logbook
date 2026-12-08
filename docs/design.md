@@ -360,16 +360,21 @@ The first row that holds wins. Any lamp but `mic` adds the class `shared`
 while another app also has the mic. With the daemon gone the module shows
 `offline` and starts the daemon again at most every 10 seconds.
 
-## Anchoring and theme
+## Anchoring and look
 
 As in Roundhouse, Switchyard and Tannoy: `logbook toggle` asks Hyprland's
 IPC for the cursor, monitor and bar edge before it talks to the daemon, and
-the drawer springs out of the clicked icon. The drawer takes its font and
-colors from waybar's `style.css` (`theme.from = "waybar"`), then the user's
-`~/.config/logbook/style.css`. Tokens: `lb_panel`, `lb_well`, `lb_border`,
-`lb_fg`, `lb_dim`, `lb_tile`, `lb_tile_border`, `lb_tile_hover`, `lb_accent`,
-`lb_rec` (the bar's `@red`), `lb_busy` (`@yellow`), `lb_ok` (`@green`),
-`lb_idle`.
+the drawer springs out of the clicked icon.
+
+The drawer has bar-anchor's look, the one every drawer app shares: its
+palette as `@ba_` color tokens and a base stylesheet for the panel, header,
+tabs, tiles, rows, buttons, notice and footer. Logbook's own stylesheet adds
+only its own widgets (the big clock, the level meter, the progress bar).
+`~/.config/bar-anchor/style.css` restyles every drawer, then
+`~/.config/logbook/style.css` this one; both are read when the drawer
+starts. `theme.font` sets the font family. The lamp's states take the
+palette's state classes: `stop` on air and dictating, `caution` saving and
+transcribing, `frost` while another app has the mic, `idle` off.
 
 ## Paths
 
@@ -379,6 +384,7 @@ colors from waybar's `style.css` (`theme.from = "waybar"`), then the user's
 | `$XDG_RUNTIME_DIR/logbook/daemon.lock` | Held by the running daemon. |
 | `$XDG_RUNTIME_DIR/logbook/live.json` | What records now, with process groups. |
 | `~/.config/logbook/config.toml`, `style.css` | Config and drawer style. |
+| `~/.config/bar-anchor/style.css` | Style for every bar-anchor drawer, under Logbook's own. |
 | `~/.local/state/logbook/queue.json` | Transcripts waiting. |
 | `~/.local/state/logbook/{daemon,board,transcribe}.log` | Logs. |
 | `$XDG_DATA_HOME/voxtype/history/` | voxtype's dictation history: watched, never read or written. |
@@ -483,9 +489,7 @@ gap = 8
 recent = 30           # recordings and dictations listed
 
 [theme]
-from = "waybar"
-# accent = "#88c0d0"
-# font = "PragmataPro Liga"
+# font = "PragmataPro Liga"   # the drawer's font; colors are bar-anchor's
 ```
 
 ## Keyboard (drawer)

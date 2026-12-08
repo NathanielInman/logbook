@@ -14,7 +14,7 @@ for whatever you change.
   (`plan.rs`), the 16 kHz resampler the Windows and macOS recorders use
   (`pcm.rs`), and the parsers: WAV and MP4 (`media.rs`), PipeWire's graph
   and the other platforms' mic holders (`mic.rs`), voxtype's state (`voxtype.rs`), Switchyard's snapshot
-  (`yard.rs`), waybar's CSS (`waybar.rs`). No processes, no PipeWire, no
+  (`yard.rs`), waybar's config (`waybar.rs`). No processes, no PipeWire, no
   GTK.
 - `logbook`: the daemon (`daemon.rs`), the transcript queue's rules
   (`queue.rs`, no processes), child ownership (`proc.rs`), meeting

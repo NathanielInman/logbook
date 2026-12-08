@@ -105,6 +105,10 @@ window. <kbd>1</kbd>-<kbd>4</kbd> switch tabs,
 <kbd>r</kbd> records a meeting, <kbd>m</kbd> marks, <kbd>s</kbd> records the
 screen, <kbd>Esc</kbd> closes.
 
+The drawer looks like the other drawers of the suite (bar-anchor's look):
+`~/.config/bar-anchor/style.css` restyles all of them, and
+`~/.config/logbook/style.css` this one.
+
 `logbook status` and `logbook list` print the same in a terminal, and both
 take `--json`.
 

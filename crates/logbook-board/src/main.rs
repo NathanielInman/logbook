@@ -15,8 +15,6 @@ mod drawer;
 mod linux;
 #[cfg(target_os = "linux")]
 mod meter;
-#[cfg(target_os = "linux")]
-mod theme;
 
 #[cfg(target_os = "linux")]
 fn main() -> gtk::glib::ExitCode {

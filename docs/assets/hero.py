@@ -47,7 +47,7 @@ def esc(s):
 # ================================================================ the drawer
 #
 # Logbook's drawer (crates/logbook-board: drawer.rs, style.css) on its Now
-# tab, at its real size: 440 wide, 14 padding, the waybar theme's colors.
+# tab, at its real size: 440 wide, 12 padding, bar-anchor's palette.
 # `drawer(pen, state)` draws it with its top-left at (0, 0); `drawer_size`
 # says how tall a state is (the panel grows upward from the bar). A pen is
 # anything with `add(svg_string)` and `text(x, y, s, size, fill, weight,
@@ -55,20 +55,21 @@ def esc(s):
 # typed, so no icon font is needed. Uses no globals outside this section.
 
 DRAWER_W = 440
-LB = {  # the drawer's tokens with theme.from = "waybar" (theme.rs)
-    "panel": "#282a2e", "well": "#1a1b1e", "border": "#41464e", "fg": "#c5c8c6",
-    "dim": "#7e8182", "tile": "#303236", "tile_border": "#3b3d40",
-    "accent": "#88c0d0", "rec": "#bf616a", "busy": "#ebcb8b", "idle": "#555b64",
+LB = {  # bar-anchor's palette, the @ba_ tokens (bar_anchor::palette)
+    "panel": "#1e2024", "well": "#15171a", "border": "#41464e", "fg": "#c5c8c6",
+    "bright": "#eceeed", "dim": "#9ea6b2", "tile": "#2a2d32", "tile_hover": "#33373d",
+    "track": "#3a3e45", "ink": "#1b1d20", "accent": "#88c0d0", "go": "#a3be8c",
+    "caution": "#ebcb8b", "stop": "#ea858e", "frost": "#88c0d0", "idle": "#8a919c",
 }
 # The lamp's states: (header dot and chip color, chip text). The bar's own
 # text for each is in LAMP_TEXT further down.
 LAMPS = {
     "off": ("idle", "off air"),
-    "mic": ("accent", "mic in use"),
-    "recording": ("rec", "on air"),
-    "dictating": ("rec", "listening"),
-    "processing": ("busy", "saving"),
-    "transcribing": ("busy", "transcribing"),
+    "mic": ("frost", "mic in use"),
+    "recording": ("stop", "on air"),
+    "dictating": ("stop", "listening"),
+    "processing": ("caution", "saving"),
+    "transcribing": ("caution", "transcribing"),
 }
 METER_CSS = (
     ".lbm { transform-box: fill-box; transform-origin: center; animation: lbm .5s ease-in-out infinite alternate; }\n"
@@ -121,7 +122,7 @@ class Now:
     folder: str = "~/Audio"
 
 
-P = 14  # panel padding
+P = 12  # panel padding
 IW = DRAWER_W - 2 * P
 
 
@@ -198,18 +199,18 @@ def _label_row(pen, x, y, w, left, right="", left_fill=None):
 
 def _button(pen, x, y, label, glyph=None, kind="", small=False, spots=None, name=None):
     """A button left-aligned at x; returns its width. kind: primary, danger."""
-    size = 11.5 if small else 12.5
-    h = 26 if small else 30
-    pad = 9 if small else 10
+    size = 11.5
+    h = 26
+    pad = 10
     if not label:  # an icon button
         pad = 7
     w = 2 * pad + 2 + (14 if glyph else 0) + (4 if glyph and label else 0) + len(label) * _cw(size)
-    fill, line, fg = LB["tile"], LB["tile_border"], LB["fg"]
+    fill, line, fg = "none", LB["border"], LB["fg"]
     if kind == "primary":
-        fill, line, fg = LB["accent"], LB["accent"], LB["well"]
+        fill, line, fg = LB["accent"], LB["accent"], LB["ink"]
     elif kind == "danger":
-        fill, line, fg = LB["rec"], LB["rec"], LB["well"]
-    pen.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="9" fill="{fill}" stroke="{line}"/>')
+        fill, line, fg = LB["stop"], LB["stop"], LB["ink"]
+    pen.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="7" fill="{fill}" stroke="{line}"/>')
     gx = x + pad + 1
     if glyph:
         GLYPHS[glyph](pen, gx + 7, y + h / 2, fg)
@@ -226,7 +227,7 @@ def _right_buttons(pen, right, y, specs, spots):
     x = right
     for label, glyph, name in reversed(specs):
         size = 11.5
-        pad = 9 if label else 7
+        pad = 10 if label else 7
         w = 2 * pad + 2 + 14 + (4 if label else 0) + len(label) * _cw(size)
         x -= w
         _button(pen, x, y, label, glyph, small=True, spots=spots, name=name)
@@ -235,12 +236,12 @@ def _right_buttons(pen, right, y, specs, spots):
 
 
 def _card(pen, y, h, kind=""):
-    tints = {"rec": (LB["rec"], ".07", ".35"), "busy": (LB["busy"], ".06", ".3")}
+    """A tile (bar-anchor's .tile): stop is tinted red, caution has an amber edge."""
+    pen.add(f'<rect x="{P}" y="{y:.1f}" width="{IW}" height="{h:.1f}" rx="11" fill="{LB["tile"]}"/>')
+    tints = {"stop": (LB["stop"], ".10", ".55"), "caution": (LB["caution"], "0", ".40")}
     if kind in tints:
         c, fo, so = tints[kind]
-        pen.add(f'<rect x="{P}" y="{y:.1f}" width="{IW}" height="{h:.1f}" rx="10" fill="{c}" fill-opacity="{fo}" stroke="{c}" stroke-opacity="{so}"/>')
-    else:
-        pen.add(f'<rect x="{P}" y="{y:.1f}" width="{IW}" height="{h:.1f}" rx="10" fill="{LB["tile"]}" stroke="{LB["tile_border"]}"/>')
+        pen.add(f'<rect x="{P}" y="{y:.1f}" width="{IW}" height="{h:.1f}" rx="11" fill="{c}" fill-opacity="{fo}" stroke="{c}" stroke-opacity="{so}"/>')
 
 
 def _meter(pen, right, cy):
@@ -251,7 +252,7 @@ def _meter(pen, right, cy):
         bh = max(2.0, 26 * (0.12 + 0.88 * v))
         d = 0.31 + (i * 7 % 5) * 0.07
         pen.add(f'<rect class="lbm" style="animation-duration:{d:.2f}s;animation-delay:-{i * 0.13:.2f}s" x="{x0 + i * 6 + 1.2:.1f}" '
-                f'y="{cy - bh / 2:.1f}" width="3.6" height="{bh:.1f}" rx="1.8" fill="{LB["rec"]}"/>')
+                f'y="{cy - bh / 2:.1f}" width="3.6" height="{bh:.1f}" rx="1.8" fill="{LB["stop"]}"/>')
 
 
 def _page(pen, s, y, clock, spots):
@@ -263,15 +264,15 @@ def _page(pen, s, y, clock, spots):
     live = False
     if s.meeting:
         m = s.meeting
-        h = 9 + 13 + 7 + 32 + 7 + (17 + 7 if m.marks else 0) + 30 + 9
-        _card(pen, y, h, "rec")
+        h = 9 + 13 + 7 + 32 + 7 + (17 + 7 if m.marks else 0) + 26 + 9
+        _card(pen, y, h, "stop")
         cy = y + 9
         _label_row(pen, ip, cy + 10, right - ip, f"Meeting · chunk {m.chunk} · {m.source}", "dnd on" if m.dnd else "")
         cy += 13 + 7
         if clock:
             clock(pen, ip, cy + 26)
         else:
-            pen.text(ip, cy + 26, m.clock, 26, LB["rec"], 700)
+            pen.text(ip, cy + 26, m.clock, 26, LB["stop"], 700)
         _meter(pen, right, cy + 16)
         cy += 32 + 7
         if m.marks:
@@ -284,22 +285,22 @@ def _page(pen, s, y, clock, spots):
         live = True
     if s.screen:
         saving = s.screen == "saving"
-        h = 9 + 13 + 7 + (17 if saving else 32 + 7 + 30) + 9
-        _card(pen, y, h, "busy" if saving else "rec")
+        h = 9 + 13 + 7 + (17 if saving else 32 + 7 + 26) + 9
+        _card(pen, y, h, "caution" if saving else "stop")
         if saving:
             _label_row(pen, ip, y + 19, right - ip, "Screen · saving", "loudness pass")
             pen.add(f'<circle cx="{ip + 7}" cy="{y + 42}" r="5.5" fill="none" stroke="{LB["fg"]}" stroke-width="1.6" stroke-dasharray="20 15"/>')
             pen.text(ip + 20, y + 46.5, "recording-20261112-141530.mp4", 13, LB["fg"])
         else:
             _label_row(pen, ip, y + 19, right - ip, "Screen · 1280,40 1920x1080", "dnd on")
-            pen.text(ip, y + 9 + 20 + 26, s.screen_clock, 26, LB["rec"], 700)
+            pen.text(ip, y + 9 + 20 + 26, s.screen_clock, 26, LB["stop"], 700)
             _button(pen, ip, y + 9 + 20 + 39, "Stop", "stop", "danger", spots=spots, name="stop-screen")
         y += h + gap
         live = True
     if s.dictation:
         typing = s.dictation == "typing"
-        h = 9 + 13 + 7 + 17 + (0 if typing else 7 + 30) + 9
-        _card(pen, y, h, "rec")
+        h = 9 + 13 + 7 + 17 + (0 if typing else 7 + 26) + 9
+        _card(pen, y, h, "stop")
         _label_row(pen, ip, y + 19, right - ip, "Dictation · voxtype", s.dictation)
         pen.text(ip, y + 29 + 13, "Typing out what you said…" if typing else "Release the key, or press Stop, to type it.", 13, LB["dim"])
         if not typing:
@@ -307,7 +308,7 @@ def _page(pen, s, y, clock, spots):
         y += h + gap
         live = True
     if not live:
-        h = 9 + 13 + 7 + 17 + 7 + 30 + 9
+        h = 9 + 13 + 7 + 17 + 7 + 26 + 9
         _card(pen, y, h)
         _label_row(pen, ip, y + 19, right - ip, "Mic", "in use" if s.others else "closed")
         line = "Logbook is not recording." if s.others else "Nothing is listening. No app has the mic open."
@@ -326,7 +327,7 @@ def _page(pen, s, y, clock, spots):
         _label_row(pen, ip, y + 19, right - ip, "Also using the mic", " · ".join(o[0] for o in s.others))
         for i, (name, app, source) in enumerate(s.others):
             ry = y + 29 + i * 25
-            g_mic(pen, ip + 7, ry + 9, LB["accent"], 0.85)
+            g_mic(pen, ip + 7, ry + 9, LB["frost"], 0.85)
             who = name if not app or app.lower() == name.lower() else f"{name} ({app})"
             pen.text(right, ry + 13, source, 13, LB["dim"], anchor="end")
             pen.text(ip + 22, ry + 13, _fit(who, 13, right - ip - 30 - len(source) * 7.8), 13, LB["fg"])
@@ -335,13 +336,13 @@ def _page(pen, s, y, clock, spots):
     if s.job:
         j = s.job
         h = 9 + 13 + 7 + 17 + 7 + 5 + (7 + 13 if j.behind else 0) + 9
-        _card(pen, y, h, "busy")
+        _card(pen, y, h, "caution")
         _label_row(pen, ip, y + 19, right - ip, f"Transcribing · meeting {j.meeting}", j.runner)
         pen.text(ip, y + 29 + 13, f"Piece {j.piece} of {j.total}" if j.total else "Starting", 13, LB["fg"])
-        pen.text(right, y + 29 + 13, j.eta, 13, LB["busy"], anchor="end")
+        pen.text(right, y + 29 + 13, j.eta, 13, LB["caution"], anchor="end")
         by = y + 29 + 24
-        pen.add(f'<rect x="{ip}" y="{by}" width="{right - ip}" height="5" rx="2.5" fill="{LB["tile_border"]}"/>')
-        pen.add(f'<rect x="{ip}" y="{by}" width="{max(5, (right - ip) * j.fraction):.1f}" height="5" rx="2.5" fill="{LB["busy"]}"/>')
+        pen.add(f'<rect x="{ip}" y="{by}" width="{right - ip}" height="5" rx="2.5" fill="{LB["track"]}"/>')
+        pen.add(f'<rect x="{ip}" y="{by}" width="{max(5, (right - ip) * j.fraction):.1f}" height="5" rx="2.5" fill="{LB["caution"]}"/>')
         if j.behind:
             _label_row(pen, ip, by + 5 + 7 + 10, right - ip, "Queued behind", j.behind)
         y += h + gap
@@ -379,30 +380,30 @@ def _draw(pen, s, clock=None):
     # ---- header: the lamp, LOGBOOK and what is under it, the chip
     color, chip = LAMPS[s.lamp]
     pen.add(f'<circle cx="{P + 5}" cy="30" r="4.5" fill="{LB[color]}"/>')
-    pen.text(P + 20, 28, "LOGBOOK", 12, LB["fg"], 700, "start", ' letter-spacing="2"')
+    pen.text(P + 20, 28, "LOGBOOK", 12, LB["bright"], 700, "start", ' letter-spacing="2"')
     pen.text(P + 20, 44, f"{s.today} recording{'' if s.today == 1 else 's'} today · {s.folder}", 11, LB["dim"])
     cw = len(chip) * _cw(11) + 18
     if s.lamp == "off":
         pen.add(f'<rect x="{DRAWER_W - P - cw:.1f}" y="20" width="{cw:.1f}" height="20" rx="10" fill="{LB["idle"]}" fill-opacity=".2"/>')
         pen.text(DRAWER_W - P - cw / 2, 34, chip, 11, LB["dim"], 700, "middle")
     else:
-        pen.add(f'<rect x="{DRAWER_W - P - cw:.1f}" y="20" width="{cw:.1f}" height="20" rx="10" fill="{LB[color]}" fill-opacity=".15"/>')
+        pen.add(f'<rect x="{DRAWER_W - P - cw:.1f}" y="20" width="{cw:.1f}" height="20" rx="10" fill="{LB[color]}" fill-opacity="{".16" if color == "stop" else ".14"}"/>')
         pen.text(DRAWER_W - P - cw / 2, 34, chip, 11, LB[color], 700, "middle")
-    # ---- tabs: Now is checked (an accent line along its foot)
+    # ---- tabs: Now is the active one, on a lighter tile
     x, y = P, 58
     for i, name in enumerate(["Now", "Recordings", "Transcripts", "Dictations"]):
-        w = len(name) * _cw(12) + 24
-        pen.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="28" rx="9" fill="{LB["tile"]}" stroke="{LB["tile_border"]}"/>')
+        w = len(name) * _cw(13) + 20
         if i == 0:
-            pen.add(f'<path d="M{x + 1:.1f},{y + 19} v5 a3,3 0 0 0 3,3 h{w - 8:.1f} a3,3 0 0 0 3,-3 v-5" fill="none" stroke="{LB["accent"]}" stroke-width="2"/>')
-        pen.text(x + w / 2, y + 18.5, name, 12, LB["fg"], 400, "middle")
+            pen.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="28" rx="8" fill="{LB["tile_hover"]}"/>')
+        pen.text(x + w / 2, y + 18.5, name, 13, LB["fg"] if i == 0 else LB["dim"], 400, "middle")
         spots[f"tab:{name.lower()}"] = (x + w / 2, y + 14)
         x += w + 4
     y = _page(pen, s, 98, clock, spots)
-    # ---- the keys
+    # ---- the footer: a rule, then the keys
     y += 12
-    pen.text(P, y + 11, "1-4 tabs · r record meeting · m mark · s screen · Esc close", 10.5, LB["dim"])
-    return y + 14 + P, spots
+    pen.add(f'<path d="M{P},{y + .5} H{DRAWER_W - P}" stroke="{LB["border"]}"/>')
+    pen.text(P + 4, y + 19, "1-4 tabs · r record meeting · m mark · s screen · Esc close", 11, LB["dim"])
+    return y + 28, spots
 
 
 class _Sub:
@@ -433,7 +434,7 @@ def drawer(pen, s, clock=None):
     sub = _Sub()
     h, spots = _draw(sub, s, clock)
     pen.add(f'<rect x=".5" y=".5" width="{DRAWER_W - 1}" height="{h - 1}" rx="16" fill="{LB["panel"]}" '
-            f'fill-opacity=".97" stroke="{LB["border"]}" filter="url(#shadow)"/>')
+            f'fill-opacity=".96" stroke="{LB["border"]}" filter="url(#shadow)"/>')
     for op in sub.out:
         if op[0] == "add":
             pen.add(op[1])
@@ -969,7 +970,7 @@ def ticking(p, x, y):
     """The drawer's clock hook: the meeting's clock, one second at a time."""
     for t0, t1, c in steps(CLOCKS, T):
         p.add(f'<g {style(fade([(t0, t1)], 0.01))} opacity="{1 if at([(t0, t1)]) else 0}">')
-        p.text(x, y, c, 26, LB["rec"], 700)
+        p.text(x, y, c, 26, LB["stop"], 700)
         p.add("</g>")
 
 

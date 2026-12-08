@@ -172,10 +172,14 @@ impl Default for DrawerConfig {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ThemeConfig {
-    /// `waybar` takes the font and colors from waybar's style.css; `none`
-    /// keeps the built-in theme.
+    /// Ignored. The drawer once took waybar's font and colors (`waybar`);
+    /// it now has bar-anchor's look, the same in every drawer. Still read,
+    /// so an old config keeps loading.
     pub from: String,
+    /// Ignored, as `from`: colors are bar-anchor's palette, and
+    /// `~/.config/bar-anchor/style.css` overrides them.
     pub accent: Option<String>,
+    /// The drawer's font family; empty keeps bar-anchor's monospace.
     pub font: Option<String>,
 }
 
@@ -282,5 +286,14 @@ mod tests {
         assert!(c.ignored("OBS", ""));
         assert!(!c.ignored("chrome", "Google Chrome input"));
         assert!(Config::parse("[meeting]\nchunks = 600\n").is_err());
+    }
+
+    #[test]
+    fn an_old_theme_still_loads() {
+        let c = Config::parse(
+            "[theme]\nfrom = \"none\"\naccent = \"#88c0d0\"\nfont = \"PragmataPro Liga\"\n",
+        )
+        .unwrap();
+        assert_eq!(c.theme.font.as_deref(), Some("PragmataPro Liga"));
     }
 }

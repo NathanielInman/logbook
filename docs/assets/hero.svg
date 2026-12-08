@@ -109,7 +109,7 @@ text { white-space: pre; }
 @keyframes k97 { 0.00% { transform: scale(.3); } 80.00% { transform: scale(.3); } 82.81% { transform: scale(1.6); } 100.00% { transform: scale(1.6); } }
 @keyframes k98 { 0.00% { opacity: 0; } 84.94% { opacity: 0; } 85.00% { opacity: 0.9; } 87.81% { opacity: 0; } 100.00% { opacity: 0; } }
 @keyframes k99 { 0.00% { transform: scale(.3); } 85.00% { transform: scale(.3); } 87.81% { transform: scale(1.6); } 100.00% { transform: scale(1.6); } }
-@keyframes k100 { 0.00% { transform: translate(357.0px, 296.0px); } 1.25% { transform: translate(357.0px, 296.0px); } 4.06% { transform: translate(499.0px, 334.0px); } 7.50% { transform: translate(499.0px, 334.0px); } 11.56% { transform: translate(856.2px, 633.0px); } 16.25% { transform: translate(856.2px, 633.0px); } 19.69% { transform: translate(732.7px, 300.0px); } 26.25% { transform: translate(732.7px, 300.0px); } 40.00% { transform: translate(773.2px, 300.0px); } 45.62% { transform: translate(773.2px, 300.0px); } 56.25% { transform: translate(695.2px, 300.0px); } 61.25% { transform: translate(695.2px, 300.0px); } 73.75% { transform: translate(982.4px, 441.5px); } 76.88% { transform: translate(982.4px, 441.5px); } 79.06% { transform: translate(467.0px, 146.0px); } 81.25% { transform: translate(467.0px, 146.0px); } 84.06% { transform: translate(395.0px, 548.0px); } 89.38% { transform: translate(395.0px, 548.0px); } 96.88% { transform: translate(357.0px, 296.0px); } 100.00% { transform: translate(357.0px, 296.0px); } }</style>
+@keyframes k100 { 0.00% { transform: translate(357.0px, 296.0px); } 1.25% { transform: translate(357.0px, 296.0px); } 4.06% { transform: translate(499.0px, 334.0px); } 7.50% { transform: translate(499.0px, 334.0px); } 11.56% { transform: translate(856.2px, 633.0px); } 16.25% { transform: translate(856.2px, 633.0px); } 19.69% { transform: translate(726.5px, 302.0px); } 26.25% { transform: translate(726.5px, 302.0px); } 40.00% { transform: translate(767.6px, 302.0px); } 45.62% { transform: translate(767.6px, 302.0px); } 56.25% { transform: translate(692.0px, 302.0px); } 61.25% { transform: translate(692.0px, 302.0px); } 73.75% { transform: translate(983.4px, 441.5px); } 76.88% { transform: translate(983.4px, 441.5px); } 79.06% { transform: translate(467.0px, 146.0px); } 81.25% { transform: translate(467.0px, 146.0px); } 84.06% { transform: translate(395.0px, 548.0px); } 89.38% { transform: translate(395.0px, 548.0px); } 96.88% { transform: translate(357.0px, 296.0px); } 100.00% { transform: translate(357.0px, 296.0px); } }</style>
 <defs>
 <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171c"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
 <radialGradient id="haze1" cx=".85" cy="0" r=".75"><stop offset="0" stop-color="#88c0d0" stop-opacity=".13"/><stop offset="1" stop-color="#88c0d0" stop-opacity="0"/></radialGradient>
@@ -366,678 +366,660 @@ text { white-space: pre; }
 </g>
 <g class="a" style="animation-name:k41,k42;transform-origin:859.2px 637.0px">
 <g class="a" style="animation-name:k43;" opacity="0">
-<g transform="translate(639.2,138.0)">
-<rect x=".5" y=".5" width="439" height="473" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#88c0d0"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">2 recordings today · ~/Audio</text>
-<rect x="342.0" y="20" width="84.0" height="20" rx="10" fill="#88c0d0" fill-opacity=".15"/>
-<text x="384.0" y="34.0" font-size="11" fill="#88c0d0" font-weight="700" text-anchor="middle">mic in use</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="92.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MIC</text>
-<text x="24.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
-<rect x="24.0" y="151.0" width="145.0" height="30" rx="9" fill="#88c0d0" stroke="#88c0d0"/>
-<g transform="translate(42.0,166.0)" fill="#1a1b1e"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<text x="53.0" y="170.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Record meeting</text>
-<rect x="177.0" y="151.0" width="137.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(195.0,166.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<text x="206.0" y="170.5" font-size="12.5" fill="#c5c8c6">Record screen</text>
-<rect x="322.5" y="151.0" width="92.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(340.5,166.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="351.5" y="170.5" font-size="12.5" fill="#c5c8c6">Dictate</text>
-<rect x="14" y="200.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,238.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="242.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="242.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<text x="426.0" y="276.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
-<text x="14.0" y="276.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,307.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="294.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,303.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,312.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="294.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,307.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="311.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="305.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="321.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,358.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="345.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,354.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,363.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="345.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,354.0 V363.0 L334.4,358.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="362.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="356.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="372.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<g transform="translate(31.0,409.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="396.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,405.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,414.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="396.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,409.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="413.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="407.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
-<text x="49.0" y="423.0" font-size="11" fill="#7e8182">31 min · 2 marks · transcript ready</text>
-<text x="14.0" y="457.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<g transform="translate(639.2,142.0)">
+<rect x=".5" y=".5" width="439" height="469" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#88c0d0"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">2 recordings today · ~/Audio</text>
+<rect x="344.0" y="20" width="84.0" height="20" rx="10" fill="#88c0d0" fill-opacity=".14"/>
+<text x="386.0" y="34.0" font-size="11" fill="#88c0d0" font-weight="700" text-anchor="middle">mic in use</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="88.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MIC</text>
+<text x="22.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
+<rect x="22.0" y="151.0" width="136.6" height="26" rx="7" fill="#88c0d0" stroke="#88c0d0"/>
+<g transform="translate(40.0,164.0)" fill="#1b1d20"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<text x="51.0" y="168.1" font-size="11.5" fill="#1b1d20" font-weight="700">Record meeting</text>
+<rect x="166.6" y="151.0" width="129.7" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(184.6,164.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<text x="195.6" y="168.1" font-size="11.5" fill="#c5c8c6">Record screen</text>
+<rect x="304.3" y="151.0" width="88.3" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(322.3,164.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="333.3" y="168.1" font-size="11.5" fill="#c5c8c6">Dictate</text>
+<rect x="12" y="196.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,234.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="238.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="238.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<text x="428.0" y="272.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
+<text x="12.0" y="272.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,303.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="290.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,299.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,308.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="290.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,303.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="307.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="301.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="317.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,354.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="341.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,350.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,359.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="341.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,350.0 V359.0 L335.4,354.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="358.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="352.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="368.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<g transform="translate(29.0,405.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="392.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,401.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,410.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="392.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,405.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="409.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="403.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
+<text x="47.0" y="419.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
+<path d="M12,442.5 H428" stroke="#41464e"/>
+<text x="16.0" y="461.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k44;" opacity="0">
-<g transform="translate(639.2,123.0)">
-<rect x=".5" y=".5" width="439" height="488" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#bf616a"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">2 recordings today · ~/Audio</text>
-<rect x="368.4" y="20" width="57.6" height="20" rx="10" fill="#bf616a" fill-opacity=".15"/>
-<text x="397.2" y="34.0" font-size="11" fill="#bf616a" font-weight="700" text-anchor="middle">on air</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="107.0" rx="10" fill="#bf616a" fill-opacity=".07" stroke="#bf616a" stroke-opacity=".35"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MEETING · CHUNK 1 · DEFAULT INPUT</text>
+<g transform="translate(639.2,127.0)">
+<rect x=".5" y=".5" width="439" height="484" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ea858e"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">2 recordings today · ~/Audio</text>
+<rect x="370.4" y="20" width="57.6" height="20" rx="10" fill="#ea858e" fill-opacity=".16"/>
+<text x="399.2" y="34.0" font-size="11" fill="#ea858e" font-weight="700" text-anchor="middle">on air</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="103.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="98.0" width="416" height="103.0" rx="11" fill="#ea858e" fill-opacity=".10" stroke="#ea858e" stroke-opacity=".55"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MEETING · CHUNK 1 · DEFAULT INPUT</text>
 <g class="a" style="animation-name:k45;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:00</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:00</text>
 </g>
 <g class="a" style="animation-name:k46;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:01</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:01</text>
 </g>
 <g class="a" style="animation-name:k47;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:06:40</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:06:40</text>
 </g>
 <g class="a" style="animation-name:k48;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:13:20</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:13:20</text>
 </g>
 <g class="a" style="animation-name:k49;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:19:10</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:19:10</text>
 </g>
 <g class="a" style="animation-name:k50;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:04</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:04</text>
 </g>
 <g class="a" style="animation-name:k51;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:05</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:05</text>
 </g>
 <g class="a" style="animation-name:k52;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:06</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:06</text>
 </g>
 <g class="a" style="animation-name:k53;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:22:30</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:22:30</text>
 </g>
 <g class="a" style="animation-name:k54;" opacity="1">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:12</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:12</text>
 </g>
 <g class="a" style="animation-name:k55;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:13</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:13</text>
 </g>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="309.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="315.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="321.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="327.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="333.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="339.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="345.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="351.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="357.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="363.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="369.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="375.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="381.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="387.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="393.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="399.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="405.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="411.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<rect x="24.0" y="166.0" width="70.0" height="30" rx="9" fill="#bf616a" stroke="#bf616a"/>
-<rect x="38.0" y="177.0" width="8" height="8" rx="1" fill="#1a1b1e"/>
-<text x="53.0" y="185.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Stop</text>
-<rect x="102.0" y="166.0" width="70.0" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M116.0,187.0 V175.0 H124.5 l-1.6,2.6 l1.6,2.6 H116.0" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="131.0" y="185.5" font-size="12.5" fill="#c5c8c6">Mark</text>
-<rect x="14" y="215.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="234.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="234.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,253.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="257.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="257.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<text x="426.0" y="291.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
-<text x="14.0" y="291.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,322.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="309.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,318.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,327.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="309.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,322.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="326.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="320.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="336.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,373.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="360.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,369.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,378.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="360.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,369.0 V378.0 L334.4,373.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="377.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="371.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="387.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<g transform="translate(31.0,424.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="411.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,420.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,429.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="411.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,424.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="428.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="422.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
-<text x="49.0" y="438.0" font-size="11" fill="#7e8182">31 min · 2 marks · transcript ready</text>
-<text x="14.0" y="472.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="311.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="317.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="323.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="329.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="335.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="341.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="347.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="353.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="359.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="365.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="371.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="377.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="383.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="389.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="395.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="401.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="407.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="413.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<rect x="22.0" y="166.0" width="67.6" height="26" rx="7" fill="#ea858e" stroke="#ea858e"/>
+<rect x="36.0" y="175.0" width="8" height="8" rx="1" fill="#1b1d20"/>
+<text x="51.0" y="183.1" font-size="11.5" fill="#1b1d20" font-weight="700">Stop</text>
+<rect x="97.6" y="166.0" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M111.6,185.0 V173.0 H120.1 l-1.6,2.6 l1.6,2.6 H111.6" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="126.6" y="183.1" font-size="11.5" fill="#c5c8c6">Mark</text>
+<rect x="12" y="211.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="230.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="230.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,249.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="253.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="253.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<text x="428.0" y="287.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
+<text x="12.0" y="287.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,318.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="305.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,314.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,323.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="305.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,318.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="322.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="316.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="332.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,369.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="356.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,365.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,374.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="356.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,365.0 V374.0 L335.4,369.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="373.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="367.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="383.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<g transform="translate(29.0,420.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="407.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,416.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,425.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="407.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,420.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="424.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="418.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
+<text x="47.0" y="434.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
+<path d="M12,457.5 H428" stroke="#41464e"/>
+<text x="16.0" y="476.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k56;" opacity="0">
-<g transform="translate(639.2,123.0)">
-<rect x=".5" y=".5" width="439" height="488" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#bf616a"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">2 recordings today · ~/Audio</text>
-<rect x="368.4" y="20" width="57.6" height="20" rx="10" fill="#bf616a" fill-opacity=".15"/>
-<text x="397.2" y="34.0" font-size="11" fill="#bf616a" font-weight="700" text-anchor="middle">on air</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="107.0" rx="10" fill="#bf616a" fill-opacity=".07" stroke="#bf616a" stroke-opacity=".35"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MEETING · CHUNK 2 · DEFAULT INPUT</text>
+<g transform="translate(639.2,127.0)">
+<rect x=".5" y=".5" width="439" height="484" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ea858e"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">2 recordings today · ~/Audio</text>
+<rect x="370.4" y="20" width="57.6" height="20" rx="10" fill="#ea858e" fill-opacity=".16"/>
+<text x="399.2" y="34.0" font-size="11" fill="#ea858e" font-weight="700" text-anchor="middle">on air</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="103.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="98.0" width="416" height="103.0" rx="11" fill="#ea858e" fill-opacity=".10" stroke="#ea858e" stroke-opacity=".55"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MEETING · CHUNK 2 · DEFAULT INPUT</text>
 <g class="a" style="animation-name:k57;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:00</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:00</text>
 </g>
 <g class="a" style="animation-name:k58;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:01</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:01</text>
 </g>
 <g class="a" style="animation-name:k59;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:06:40</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:06:40</text>
 </g>
 <g class="a" style="animation-name:k60;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:13:20</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:13:20</text>
 </g>
 <g class="a" style="animation-name:k61;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:19:10</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:19:10</text>
 </g>
 <g class="a" style="animation-name:k62;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:04</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:04</text>
 </g>
 <g class="a" style="animation-name:k63;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:05</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:05</text>
 </g>
 <g class="a" style="animation-name:k64;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:06</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:06</text>
 </g>
 <g class="a" style="animation-name:k65;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:22:30</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:22:30</text>
 </g>
 <g class="a" style="animation-name:k66;" opacity="1">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:12</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:12</text>
 </g>
 <g class="a" style="animation-name:k67;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:13</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:13</text>
 </g>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="309.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="315.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="321.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="327.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="333.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="339.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="345.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="351.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="357.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="363.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="369.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="375.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="381.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="387.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="393.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="399.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="405.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="411.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<rect x="24.0" y="166.0" width="70.0" height="30" rx="9" fill="#bf616a" stroke="#bf616a"/>
-<rect x="38.0" y="177.0" width="8" height="8" rx="1" fill="#1a1b1e"/>
-<text x="53.0" y="185.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Stop</text>
-<rect x="102.0" y="166.0" width="70.0" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M116.0,187.0 V175.0 H124.5 l-1.6,2.6 l1.6,2.6 H116.0" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="131.0" y="185.5" font-size="12.5" fill="#c5c8c6">Mark</text>
-<rect x="14" y="215.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="234.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="234.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,253.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="257.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="257.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<text x="426.0" y="291.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
-<text x="14.0" y="291.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,322.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="309.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,318.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,327.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="309.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,322.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="326.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="320.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="336.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,373.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="360.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,369.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,378.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="360.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,369.0 V378.0 L334.4,373.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="377.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="371.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="387.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<g transform="translate(31.0,424.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="411.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,420.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,429.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="411.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,424.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="428.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="422.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
-<text x="49.0" y="438.0" font-size="11" fill="#7e8182">31 min · 2 marks · transcript ready</text>
-<text x="14.0" y="472.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="311.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="317.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="323.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="329.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="335.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="341.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="347.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="353.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="359.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="365.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="371.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="377.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="383.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="389.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="395.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="401.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="407.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="413.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<rect x="22.0" y="166.0" width="67.6" height="26" rx="7" fill="#ea858e" stroke="#ea858e"/>
+<rect x="36.0" y="175.0" width="8" height="8" rx="1" fill="#1b1d20"/>
+<text x="51.0" y="183.1" font-size="11.5" fill="#1b1d20" font-weight="700">Stop</text>
+<rect x="97.6" y="166.0" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M111.6,185.0 V173.0 H120.1 l-1.6,2.6 l1.6,2.6 H111.6" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="126.6" y="183.1" font-size="11.5" fill="#c5c8c6">Mark</text>
+<rect x="12" y="211.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="230.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="230.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,249.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="253.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="253.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<text x="428.0" y="287.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
+<text x="12.0" y="287.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,318.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="305.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,314.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,323.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="305.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,318.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="322.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="316.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="332.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,369.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="356.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,365.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,374.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="356.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,365.0 V374.0 L335.4,369.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="373.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="367.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="383.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<g transform="translate(29.0,420.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="407.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,416.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,425.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="407.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,420.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="424.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="418.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
+<text x="47.0" y="434.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
+<path d="M12,457.5 H428" stroke="#41464e"/>
+<text x="16.0" y="476.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k68;" opacity="1">
-<g transform="translate(639.2,99.0)">
-<rect x=".5" y=".5" width="439" height="512" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#bf616a"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">2 recordings today · ~/Audio</text>
-<rect x="368.4" y="20" width="57.6" height="20" rx="10" fill="#bf616a" fill-opacity=".15"/>
-<text x="397.2" y="34.0" font-size="11" fill="#bf616a" font-weight="700" text-anchor="middle">on air</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="131.0" rx="10" fill="#bf616a" fill-opacity=".07" stroke="#bf616a" stroke-opacity=".35"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MEETING · CHUNK 2 · DEFAULT INPUT</text>
+<g transform="translate(639.2,103.0)">
+<rect x=".5" y=".5" width="439" height="508" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ea858e"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">2 recordings today · ~/Audio</text>
+<rect x="370.4" y="20" width="57.6" height="20" rx="10" fill="#ea858e" fill-opacity=".16"/>
+<text x="399.2" y="34.0" font-size="11" fill="#ea858e" font-weight="700" text-anchor="middle">on air</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="127.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="98.0" width="416" height="127.0" rx="11" fill="#ea858e" fill-opacity=".10" stroke="#ea858e" stroke-opacity=".55"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">DND ON</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MEETING · CHUNK 2 · DEFAULT INPUT</text>
 <g class="a" style="animation-name:k69;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:00</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:00</text>
 </g>
 <g class="a" style="animation-name:k70;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:00:01</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:00:01</text>
 </g>
 <g class="a" style="animation-name:k71;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:06:40</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:06:40</text>
 </g>
 <g class="a" style="animation-name:k72;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:13:20</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:13:20</text>
 </g>
 <g class="a" style="animation-name:k73;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:19:10</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:19:10</text>
 </g>
 <g class="a" style="animation-name:k74;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:04</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:04</text>
 </g>
 <g class="a" style="animation-name:k75;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:05</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:05</text>
 </g>
 <g class="a" style="animation-name:k76;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:21:06</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:21:06</text>
 </g>
 <g class="a" style="animation-name:k77;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:22:30</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:22:30</text>
 </g>
 <g class="a" style="animation-name:k78;" opacity="1">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:12</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:12</text>
 </g>
 <g class="a" style="animation-name:k79;" opacity="0">
-<text x="24.0" y="153.0" font-size="26" fill="#bf616a" font-weight="700">00:24:13</text>
+<text x="22.0" y="153.0" font-size="26" fill="#ea858e" font-weight="700">00:24:13</text>
 </g>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="309.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="315.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="321.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="327.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="333.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="339.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="345.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="351.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="357.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="363.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="369.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="375.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="381.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="387.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="393.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="399.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="405.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#bf616a"/>
-<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="411.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#bf616a"/>
-<text x="24.0" y="179.0" font-size="13" fill="#7e8182">1 mark · last at 00:21:05</text>
-<rect x="24.0" y="190.0" width="70.0" height="30" rx="9" fill="#bf616a" stroke="#bf616a"/>
-<rect x="38.0" y="201.0" width="8" height="8" rx="1" fill="#1a1b1e"/>
-<text x="53.0" y="209.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Stop</text>
-<rect x="102.0" y="190.0" width="70.0" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M116.0,211.0 V199.0 H124.5 l-1.6,2.6 l1.6,2.6 H116.0" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="131.0" y="209.5" font-size="12.5" fill="#c5c8c6">Mark</text>
-<rect x="14" y="239.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="258.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="258.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,277.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="281.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="281.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<text x="426.0" y="315.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
-<text x="14.0" y="315.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,346.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="333.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,342.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,351.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="333.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,346.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="350.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="344.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="360.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,397.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="384.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,393.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,402.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="384.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,393.0 V402.0 L334.4,397.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="401.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="395.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="411.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<g transform="translate(31.0,448.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="435.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,444.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,453.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="435.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,448.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="452.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="446.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
-<text x="49.0" y="462.0" font-size="11" fill="#7e8182">31 min · 2 marks · transcript ready</text>
-<text x="14.0" y="496.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.00s" x="311.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.13s" x="317.2" y="135.1" width="3.6" height="15.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.26s" x="323.2" y="132.3" width="3.6" height="21.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-0.39s" x="329.2" y="136.3" width="3.6" height="13.4" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-0.52s" x="335.2" y="130.6" width="3.6" height="24.9" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-0.65s" x="341.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-0.78s" x="347.2" y="137.4" width="3.6" height="11.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-0.91s" x="353.2" y="133.4" width="3.6" height="19.1" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.04s" x="359.2" y="130.0" width="3.6" height="26.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.17s" x="365.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.30s" x="371.2" y="136.9" width="3.6" height="12.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-1.43s" x="377.2" y="131.7" width="3.6" height="22.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-1.56s" x="383.2" y="134.0" width="3.6" height="18.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.38s;animation-delay:-1.69s" x="389.2" y="138.0" width="3.6" height="10.0" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.52s;animation-delay:-1.82s" x="395.2" y="132.9" width="3.6" height="20.3" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.31s;animation-delay:-1.95s" x="401.2" y="131.1" width="3.6" height="23.7" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.45s;animation-delay:-2.08s" x="407.2" y="135.7" width="3.6" height="14.6" rx="1.8" fill="#ea858e"/>
+<rect class="lbm" style="animation-duration:0.59s;animation-delay:-2.21s" x="413.2" y="134.6" width="3.6" height="16.8" rx="1.8" fill="#ea858e"/>
+<text x="22.0" y="179.0" font-size="13" fill="#9ea6b2">1 mark · last at 00:21:05</text>
+<rect x="22.0" y="190.0" width="67.6" height="26" rx="7" fill="#ea858e" stroke="#ea858e"/>
+<rect x="36.0" y="199.0" width="8" height="8" rx="1" fill="#1b1d20"/>
+<text x="51.0" y="207.1" font-size="11.5" fill="#1b1d20" font-weight="700">Stop</text>
+<rect x="97.6" y="190.0" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M111.6,209.0 V197.0 H120.1 l-1.6,2.6 l1.6,2.6 H111.6" fill="#c5c8c6" stroke="#c5c8c6" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="126.6" y="207.1" font-size="11.5" fill="#c5c8c6">Mark</text>
+<rect x="12" y="235.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="254.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="254.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,273.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="277.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="277.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<text x="428.0" y="311.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">18 IN ALL</text>
+<text x="12.0" y="311.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,342.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="329.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,338.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,347.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="329.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,342.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="346.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="340.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="356.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,393.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="380.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,389.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,398.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="380.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,389.0 V398.0 L335.4,393.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="397.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="391.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="407.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<g transform="translate(29.0,444.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="431.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,440.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,449.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="431.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,444.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="448.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="442.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
+<text x="47.0" y="458.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
+<path d="M12,481.5 H428" stroke="#41464e"/>
+<text x="16.0" y="500.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k80;" opacity="0">
-<g transform="translate(639.2,61.0)">
-<rect x=".5" y=".5" width="439" height="550" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#ebcb8b"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">3 recordings today · ~/Audio</text>
-<rect x="328.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".15"/>
-<text x="377.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="92.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MIC</text>
-<text x="24.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
-<rect x="24.0" y="151.0" width="145.0" height="30" rx="9" fill="#88c0d0" stroke="#88c0d0"/>
-<g transform="translate(42.0,166.0)" fill="#1a1b1e"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<text x="53.0" y="170.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Record meeting</text>
-<rect x="177.0" y="151.0" width="137.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(195.0,166.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<text x="206.0" y="170.5" font-size="12.5" fill="#c5c8c6">Record screen</text>
-<rect x="322.5" y="151.0" width="92.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(340.5,166.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="351.5" y="170.5" font-size="12.5" fill="#c5c8c6">Dictate</text>
-<rect x="14" y="200.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,238.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="242.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="242.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<rect x="14" y="266.0" width="412" height="67.0" rx="10" fill="#ebcb8b" fill-opacity=".06" stroke="#ebcb8b" stroke-opacity=".3"/>
-<text x="416.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
-<text x="24.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
-<text x="24.0" y="308.0" font-size="13" fill="#c5c8c6">Piece 1 of 3</text>
-<text x="416.0" y="308.0" font-size="13" fill="#ebcb8b" text-anchor="end">~1 min left</text>
-<rect x="24" y="319" width="392" height="5" rx="2.5" fill="#3b3d40"/>
-<rect x="24" y="319" width="15.7" height="5" rx="2.5" fill="#ebcb8b"/>
-<text x="426.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
-<text x="14.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,384.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="371.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,380.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,389.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<text x="49.0" y="382.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
-<text x="49.0" y="398.0" font-size="11" fill="#7e8182">24 min · 1 mark · transcribing</text>
-<g transform="translate(31.0,435.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="422.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,431.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,440.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="422.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,435.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="439.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="433.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="449.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,486.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="473.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,482.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,491.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="473.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,482.0 V491.0 L334.4,486.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="490.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="484.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="500.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<text x="14.0" y="534.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<g transform="translate(639.2,65.0)">
+<rect x=".5" y=".5" width="439" height="546" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ebcb8b"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">3 recordings today · ~/Audio</text>
+<rect x="330.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".14"/>
+<text x="379.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="88.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MIC</text>
+<text x="22.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
+<rect x="22.0" y="151.0" width="136.6" height="26" rx="7" fill="#88c0d0" stroke="#88c0d0"/>
+<g transform="translate(40.0,164.0)" fill="#1b1d20"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<text x="51.0" y="168.1" font-size="11.5" fill="#1b1d20" font-weight="700">Record meeting</text>
+<rect x="166.6" y="151.0" width="129.7" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(184.6,164.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<text x="195.6" y="168.1" font-size="11.5" fill="#c5c8c6">Record screen</text>
+<rect x="304.3" y="151.0" width="88.3" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(322.3,164.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="333.3" y="168.1" font-size="11.5" fill="#c5c8c6">Dictate</text>
+<rect x="12" y="196.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,234.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="238.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="238.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#ebcb8b" fill-opacity="0" stroke="#ebcb8b" stroke-opacity=".40"/>
+<text x="418.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
+<text x="22.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
+<text x="22.0" y="304.0" font-size="13" fill="#c5c8c6">Piece 1 of 3</text>
+<text x="418.0" y="304.0" font-size="13" fill="#ebcb8b" text-anchor="end">~1 min left</text>
+<rect x="22" y="315" width="396" height="5" rx="2.5" fill="#3a3e45"/>
+<rect x="22" y="315" width="15.8" height="5" rx="2.5" fill="#ebcb8b"/>
+<text x="428.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
+<text x="12.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,380.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="367.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,376.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,385.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<text x="47.0" y="378.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
+<text x="47.0" y="394.0" font-size="11" fill="#9ea6b2">24 min · 1 mark · transcribing</text>
+<g transform="translate(29.0,431.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="418.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,427.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,436.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="418.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,431.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="435.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="429.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="445.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,482.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="469.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,478.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,487.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="469.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,478.0 V487.0 L335.4,482.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="486.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<path d="M12,519.5 H428" stroke="#41464e"/>
+<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k81;" opacity="0">
-<g transform="translate(639.2,61.0)">
-<rect x=".5" y=".5" width="439" height="550" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#ebcb8b"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">3 recordings today · ~/Audio</text>
-<rect x="328.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".15"/>
-<text x="377.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="92.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MIC</text>
-<text x="24.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
-<rect x="24.0" y="151.0" width="145.0" height="30" rx="9" fill="#88c0d0" stroke="#88c0d0"/>
-<g transform="translate(42.0,166.0)" fill="#1a1b1e"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<text x="53.0" y="170.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Record meeting</text>
-<rect x="177.0" y="151.0" width="137.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(195.0,166.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<text x="206.0" y="170.5" font-size="12.5" fill="#c5c8c6">Record screen</text>
-<rect x="322.5" y="151.0" width="92.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(340.5,166.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="351.5" y="170.5" font-size="12.5" fill="#c5c8c6">Dictate</text>
-<rect x="14" y="200.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,238.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="242.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="242.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<rect x="14" y="266.0" width="412" height="67.0" rx="10" fill="#ebcb8b" fill-opacity=".06" stroke="#ebcb8b" stroke-opacity=".3"/>
-<text x="416.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
-<text x="24.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
-<text x="24.0" y="308.0" font-size="13" fill="#c5c8c6">Piece 2 of 3</text>
-<text x="416.0" y="308.0" font-size="13" fill="#ebcb8b" text-anchor="end">~1 min left</text>
-<rect x="24" y="319" width="392" height="5" rx="2.5" fill="#3b3d40"/>
-<rect x="24" y="319" width="243.0" height="5" rx="2.5" fill="#ebcb8b"/>
-<text x="426.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
-<text x="14.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,384.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="371.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,380.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,389.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<text x="49.0" y="382.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
-<text x="49.0" y="398.0" font-size="11" fill="#7e8182">24 min · 1 mark · transcribing</text>
-<g transform="translate(31.0,435.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="422.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,431.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,440.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="422.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,435.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="439.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="433.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="449.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,486.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="473.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,482.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,491.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="473.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,482.0 V491.0 L334.4,486.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="490.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="484.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="500.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<text x="14.0" y="534.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<g transform="translate(639.2,65.0)">
+<rect x=".5" y=".5" width="439" height="546" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ebcb8b"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">3 recordings today · ~/Audio</text>
+<rect x="330.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".14"/>
+<text x="379.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="88.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MIC</text>
+<text x="22.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
+<rect x="22.0" y="151.0" width="136.6" height="26" rx="7" fill="#88c0d0" stroke="#88c0d0"/>
+<g transform="translate(40.0,164.0)" fill="#1b1d20"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<text x="51.0" y="168.1" font-size="11.5" fill="#1b1d20" font-weight="700">Record meeting</text>
+<rect x="166.6" y="151.0" width="129.7" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(184.6,164.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<text x="195.6" y="168.1" font-size="11.5" fill="#c5c8c6">Record screen</text>
+<rect x="304.3" y="151.0" width="88.3" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(322.3,164.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="333.3" y="168.1" font-size="11.5" fill="#c5c8c6">Dictate</text>
+<rect x="12" y="196.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,234.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="238.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="238.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#ebcb8b" fill-opacity="0" stroke="#ebcb8b" stroke-opacity=".40"/>
+<text x="418.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
+<text x="22.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
+<text x="22.0" y="304.0" font-size="13" fill="#c5c8c6">Piece 2 of 3</text>
+<text x="418.0" y="304.0" font-size="13" fill="#ebcb8b" text-anchor="end">~1 min left</text>
+<rect x="22" y="315" width="396" height="5" rx="2.5" fill="#3a3e45"/>
+<rect x="22" y="315" width="245.5" height="5" rx="2.5" fill="#ebcb8b"/>
+<text x="428.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
+<text x="12.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,380.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="367.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,376.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,385.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<text x="47.0" y="378.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
+<text x="47.0" y="394.0" font-size="11" fill="#9ea6b2">24 min · 1 mark · transcribing</text>
+<g transform="translate(29.0,431.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="418.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,427.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,436.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="418.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,431.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="435.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="429.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="445.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,482.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="469.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,478.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,487.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="469.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,478.0 V487.0 L335.4,482.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="486.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<path d="M12,519.5 H428" stroke="#41464e"/>
+<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k82;" opacity="0">
-<g transform="translate(639.2,61.0)">
-<rect x=".5" y=".5" width="439" height="550" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#ebcb8b"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">3 recordings today · ~/Audio</text>
-<rect x="328.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".15"/>
-<text x="377.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="92.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MIC</text>
-<text x="24.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
-<rect x="24.0" y="151.0" width="145.0" height="30" rx="9" fill="#88c0d0" stroke="#88c0d0"/>
-<g transform="translate(42.0,166.0)" fill="#1a1b1e"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<text x="53.0" y="170.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Record meeting</text>
-<rect x="177.0" y="151.0" width="137.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(195.0,166.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<text x="206.0" y="170.5" font-size="12.5" fill="#c5c8c6">Record screen</text>
-<rect x="322.5" y="151.0" width="92.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(340.5,166.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="351.5" y="170.5" font-size="12.5" fill="#c5c8c6">Dictate</text>
-<rect x="14" y="200.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,238.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="242.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="242.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<rect x="14" y="266.0" width="412" height="67.0" rx="10" fill="#ebcb8b" fill-opacity=".06" stroke="#ebcb8b" stroke-opacity=".3"/>
-<text x="416.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
-<text x="24.0" y="285.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
-<text x="24.0" y="308.0" font-size="13" fill="#c5c8c6">Piece 3 of 3</text>
-<text x="416.0" y="308.0" font-size="13" fill="#ebcb8b" text-anchor="end">under a minute left</text>
-<rect x="24" y="319" width="392" height="5" rx="2.5" fill="#3b3d40"/>
-<rect x="24" y="319" width="341.0" height="5" rx="2.5" fill="#ebcb8b"/>
-<text x="426.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
-<text x="14.0" y="353.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,384.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="371.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,380.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,389.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<text x="49.0" y="382.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
-<text x="49.0" y="398.0" font-size="11" fill="#7e8182">24 min · 1 mark · transcribing</text>
-<g transform="translate(31.0,435.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="422.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,431.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,440.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="422.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,435.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="439.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="433.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="449.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,486.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="473.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,482.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,491.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="473.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,482.0 V491.0 L334.4,486.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="490.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="484.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="500.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<text x="14.0" y="534.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<g transform="translate(639.2,65.0)">
+<rect x=".5" y=".5" width="439" height="546" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#ebcb8b"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">3 recordings today · ~/Audio</text>
+<rect x="330.8" y="20" width="97.2" height="20" rx="10" fill="#ebcb8b" fill-opacity=".14"/>
+<text x="379.4" y="34.0" font-size="11" fill="#ebcb8b" font-weight="700" text-anchor="middle">transcribing</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="88.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MIC</text>
+<text x="22.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
+<rect x="22.0" y="151.0" width="136.6" height="26" rx="7" fill="#88c0d0" stroke="#88c0d0"/>
+<g transform="translate(40.0,164.0)" fill="#1b1d20"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<text x="51.0" y="168.1" font-size="11.5" fill="#1b1d20" font-weight="700">Record meeting</text>
+<rect x="166.6" y="151.0" width="129.7" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(184.6,164.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<text x="195.6" y="168.1" font-size="11.5" fill="#c5c8c6">Record screen</text>
+<rect x="304.3" y="151.0" width="88.3" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(322.3,164.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="333.3" y="168.1" font-size="11.5" fill="#c5c8c6">Dictate</text>
+<rect x="12" y="196.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,234.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="238.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="238.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#2a2d32"/>
+<rect x="12" y="262.0" width="416" height="67.0" rx="11" fill="#ebcb8b" fill-opacity="0" stroke="#ebcb8b" stroke-opacity=".40"/>
+<text x="418.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">SWITCHYARD</text>
+<text x="22.0" y="281.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">TRANSCRIBING · MEETING TODAY 14:02</text>
+<text x="22.0" y="304.0" font-size="13" fill="#c5c8c6">Piece 3 of 3</text>
+<text x="418.0" y="304.0" font-size="13" fill="#ebcb8b" text-anchor="end">under a minute left</text>
+<rect x="22" y="315" width="396" height="5" rx="2.5" fill="#3a3e45"/>
+<rect x="22" y="315" width="344.5" height="5" rx="2.5" fill="#ebcb8b"/>
+<text x="428.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
+<text x="12.0" y="349.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,380.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="367.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,376.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,385.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<text x="47.0" y="378.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
+<text x="47.0" y="394.0" font-size="11" fill="#9ea6b2">24 min · 1 mark · transcribing</text>
+<g transform="translate(29.0,431.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="418.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,427.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,436.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="418.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,431.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="435.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="429.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="445.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,482.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="469.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,478.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,487.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="469.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,478.0 V487.0 L335.4,482.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="486.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<path d="M12,519.5 H428" stroke="#41464e"/>
+<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 <g class="a" style="animation-name:k83;" opacity="0">
-<g transform="translate(639.2,138.0)">
-<rect x=".5" y=".5" width="439" height="473" rx="16" fill="#282a2e" fill-opacity=".97" stroke="#41464e" filter="url(#shadow)"/>
-<circle cx="19" cy="30" r="4.5" fill="#88c0d0"/>
-<text x="34.0" y="28.0" font-size="12" fill="#c5c8c6" font-weight="700" letter-spacing="2">LOGBOOK</text>
-<text x="34.0" y="44.0" font-size="11" fill="#7e8182">3 recordings today · ~/Audio</text>
-<rect x="342.0" y="20" width="84.0" height="20" rx="10" fill="#88c0d0" fill-opacity=".15"/>
-<text x="384.0" y="34.0" font-size="11" fill="#88c0d0" font-weight="700" text-anchor="middle">mic in use</text>
-<rect x="14.0" y="58" width="45.6" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M15.0,77 v5 a3,3 0 0 0 3,3 h37.6 a3,3 0 0 0 3,-3 v-5" fill="none" stroke="#88c0d0" stroke-width="2"/>
-<text x="36.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Now</text>
-<rect x="63.6" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="111.6" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Recordings</text>
-<rect x="163.6" y="58" width="103.2" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="215.2" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Transcripts</text>
-<rect x="270.8" y="58" width="96.0" height="28" rx="9" fill="#303236" stroke="#3b3d40"/>
-<text x="318.8" y="76.5" font-size="12" fill="#c5c8c6" text-anchor="middle">Dictations</text>
-<rect x="14" y="98.0" width="412" height="92.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
-<text x="24.0" y="117.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">MIC</text>
-<text x="24.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
-<rect x="24.0" y="151.0" width="145.0" height="30" rx="9" fill="#88c0d0" stroke="#88c0d0"/>
-<g transform="translate(42.0,166.0)" fill="#1a1b1e"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<text x="53.0" y="170.5" font-size="12.5" fill="#1a1b1e" font-weight="700">Record meeting</text>
-<rect x="177.0" y="151.0" width="137.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(195.0,166.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<text x="206.0" y="170.5" font-size="12.5" fill="#c5c8c6">Record screen</text>
-<rect x="322.5" y="151.0" width="92.5" height="30" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(340.5,166.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="351.5" y="170.5" font-size="12.5" fill="#c5c8c6">Dictate</text>
-<rect x="14" y="200.0" width="412" height="56.0" rx="10" fill="#303236" stroke="#3b3d40"/>
-<text x="416.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
-<text x="24.0" y="219.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
-<g transform="translate(31.0,238.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
-<text x="416.0" y="242.0" font-size="13" fill="#7e8182" text-anchor="end">Shure MV7</text>
-<text x="46.0" y="242.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
-<text x="426.0" y="276.0" font-size="10" fill="#7e8182" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
-<text x="14.0" y="276.0" font-size="10" fill="#7e8182" font-weight="700" letter-spacing="1">RECENT</text>
-<g transform="translate(31.0,307.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="294.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,303.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,312.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="294.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,307.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="311.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="305.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
-<text x="49.0" y="321.0" font-size="11" fill="#7e8182">24 min · 1 mark · transcript ready</text>
-<g transform="translate(31.0,358.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
-<rect x="387.0" y="345.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,354.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,363.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="345.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<g transform="translate(330.4,358.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
-<text x="341.4" y="362.6" font-size="11.5" fill="#c5c8c6">Copy</text>
-<text x="49.0" y="356.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
-<text x="49.0" y="372.0" font-size="11" fill="#7e8182">30 min · transcript ready</text>
-<g transform="translate(31.0,409.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
-<rect x="387.0" y="396.5" width="30.0" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M395.5,405.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M395.9,414.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
-<rect x="313.4" y="396.5" width="65.6" height="26" rx="9" fill="#303236" stroke="#3b3d40"/>
-<path d="M327.4,405.0 V414.0 L334.4,409.5 Z" fill="#c5c8c6"/>
-<text x="341.4" y="413.6" font-size="11.5" fill="#c5c8c6">Open</text>
-<text x="49.0" y="407.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
-<text x="49.0" y="423.0" font-size="11" fill="#7e8182">2:14 · recording-20261112-091532.mp4</text>
-<text x="14.0" y="457.0" font-size="10.5" fill="#7e8182">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<g transform="translate(639.2,142.0)">
+<rect x=".5" y=".5" width="439" height="469" rx="16" fill="#1e2024" fill-opacity=".96" stroke="#41464e" filter="url(#shadow)"/>
+<circle cx="17" cy="30" r="4.5" fill="#88c0d0"/>
+<text x="32.0" y="28.0" font-size="12" fill="#eceeed" font-weight="700" letter-spacing="2">LOGBOOK</text>
+<text x="32.0" y="44.0" font-size="11" fill="#9ea6b2">3 recordings today · ~/Audio</text>
+<rect x="344.0" y="20" width="84.0" height="20" rx="10" fill="#88c0d0" fill-opacity=".14"/>
+<text x="386.0" y="34.0" font-size="11" fill="#88c0d0" font-weight="700" text-anchor="middle">mic in use</text>
+<rect x="12.0" y="58" width="43.4" height="28" rx="8" fill="#33373d"/>
+<text x="33.7" y="76.5" font-size="13" fill="#c5c8c6" text-anchor="middle">Now</text>
+<text x="108.4" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Recordings</text>
+<text x="214.3" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Transcripts</text>
+<text x="320.2" y="76.5" font-size="13" fill="#9ea6b2" text-anchor="middle">Dictations</text>
+<rect x="12" y="98.0" width="416" height="88.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">IN USE</text>
+<text x="22.0" y="117.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">MIC</text>
+<text x="22.0" y="140.0" font-size="13" fill="#c5c8c6">Logbook is not recording.</text>
+<rect x="22.0" y="151.0" width="136.6" height="26" rx="7" fill="#88c0d0" stroke="#88c0d0"/>
+<g transform="translate(40.0,164.0)" fill="#1b1d20"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<text x="51.0" y="168.1" font-size="11.5" fill="#1b1d20" font-weight="700">Record meeting</text>
+<rect x="166.6" y="151.0" width="129.7" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(184.6,164.0)" fill="none" stroke="#c5c8c6" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<text x="195.6" y="168.1" font-size="11.5" fill="#c5c8c6">Record screen</text>
+<rect x="304.3" y="151.0" width="88.3" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(322.3,164.0) scale(1.0)" fill="none" stroke="#c5c8c6" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#c5c8c6" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="333.3" y="168.1" font-size="11.5" fill="#c5c8c6">Dictate</text>
+<rect x="12" y="196.0" width="416" height="56.0" rx="11" fill="#2a2d32"/>
+<text x="418.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">CHROME</text>
+<text x="22.0" y="215.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">ALSO USING THE MIC</text>
+<g transform="translate(29.0,234.0) scale(0.85)" fill="none" stroke="#88c0d0" stroke-width="1.7" stroke-linecap="round"><rect x="-2.8" y="-7" width="5.6" height="9.5" rx="2.8" fill="#88c0d0" stroke="none"/><path d="M-5.2,-0.8 a5.2,5.2 0 0 0 10.4,0 M0,4.4 v3"/></g>
+<text x="418.0" y="238.0" font-size="13" fill="#9ea6b2" text-anchor="end">Shure MV7</text>
+<text x="44.0" y="238.0" font-size="13" fill="#c5c8c6">chrome (Google Chrome)</text>
+<text x="428.0" y="272.0" font-size="10" fill="#9ea6b2" font-weight="700" text-anchor="end" letter-spacing="1">19 IN ALL</text>
+<text x="12.0" y="272.0" font-size="10" fill="#9ea6b2" font-weight="700" letter-spacing="1">RECENT</text>
+<g transform="translate(29.0,303.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="290.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,299.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,308.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="290.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,303.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="307.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="301.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 14:02</text>
+<text x="47.0" y="317.0" font-size="11" fill="#9ea6b2">24 min · 1 mark · transcript ready</text>
+<g transform="translate(29.0,354.5)" fill="#88c0d0"><circle cx="0" cy="-3" r="2.7"/><path d="M-4.4,5 a4.4,4.2 0 0 1 8.8,0 Z"/><circle cx="-5.6" cy="-1.6" r="2"/><path d="M-9,5 a3.4,3.4 0 0 1 4.2,-3.3 a5.6,5.6 0 0 0 -0.6,3.3 Z"/><circle cx="5.6" cy="-1.6" r="2"/><path d="M9,5 a3.4,3.4 0 0 0 -4.2,-3.3 a5.6,5.6 0 0 1 0.6,3.3 Z"/></g>
+<rect x="389.0" y="341.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,350.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,359.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="341.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<g transform="translate(331.4,354.5)" fill="none" stroke="#c5c8c6" stroke-width="1.4"><rect x="-2" y="-3.6" width="7" height="9" rx="1.3"/><path d="M-4.6,3 v-7.3 a1.3,1.3 0 0 1 1.3,-1.3 h5.6"/></g>
+<text x="342.4" y="358.6" font-size="11.5" fill="#c5c8c6">Copy</text>
+<text x="47.0" y="352.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · today 10:02</text>
+<text x="47.0" y="368.0" font-size="11" fill="#9ea6b2">30 min · transcript ready</text>
+<g transform="translate(29.0,405.5)" fill="none" stroke="#88c0d0" stroke-width="1.6" stroke-linejoin="round"><rect x="-6.5" y="-5.5" width="13" height="9" rx="1.2"/><path d="M-3,6.5 h6 M0,3.5 v3"/></g>
+<rect x="389.0" y="392.5" width="30.0" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M397.5,401.0 h4.4 l1.6,1.8 h6.4 a1,1 0 0 1 1,1 v1 h-10.4 l-3,6.4 Z M397.9,410.7 l2.6,-6.2 h11.2 l-2.6,6.2 Z" fill="#c5c8c6"/>
+<rect x="313.4" y="392.5" width="67.6" height="26" rx="7" fill="none" stroke="#41464e"/>
+<path d="M328.4,401.0 V410.0 L335.4,405.5 Z" fill="#c5c8c6"/>
+<text x="342.4" y="409.6" font-size="11.5" fill="#c5c8c6">Open</text>
+<text x="47.0" y="403.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
+<text x="47.0" y="419.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
+<path d="M12,442.5 H428" stroke="#41464e"/>
+<text x="16.0" y="461.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
 </g></g>
 </g>
 <circle class="a ripple" style="animation-name:k84,k85;transform-box:fill-box;transform-origin:center" cx="502.0" cy="338.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
 <circle class="a ripple" style="animation-name:k86,k87;transform-box:fill-box;transform-origin:center" cx="859.2" cy="637.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
-<circle class="a ripple" style="animation-name:k88,k89;transform-box:fill-box;transform-origin:center" cx="735.7" cy="304.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
-<circle class="a ripple" style="animation-name:k90,k91;transform-box:fill-box;transform-origin:center" cx="776.2" cy="304.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
-<circle class="a ripple" style="animation-name:k92,k93;transform-box:fill-box;transform-origin:center" cx="698.2" cy="304.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
-<circle class="a ripple" style="animation-name:k94,k95;transform-box:fill-box;transform-origin:center" cx="985.4" cy="445.5" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
+<circle class="a ripple" style="animation-name:k88,k89;transform-box:fill-box;transform-origin:center" cx="729.5" cy="306.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
+<circle class="a ripple" style="animation-name:k90,k91;transform-box:fill-box;transform-origin:center" cx="770.6" cy="306.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
+<circle class="a ripple" style="animation-name:k92,k93;transform-box:fill-box;transform-origin:center" cx="695.0" cy="306.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
+<circle class="a ripple" style="animation-name:k94,k95;transform-box:fill-box;transform-origin:center" cx="986.4" cy="445.5" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
 <circle class="a ripple" style="animation-name:k96,k97;transform-box:fill-box;transform-origin:center" cx="470.0" cy="150.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
 <circle class="a ripple" style="animation-name:k98,k99;transform-box:fill-box;transform-origin:center" cx="398.0" cy="552.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>
 <g id="cursor" class="a" style="animation-name:k100;animation-timing-function:cubic-bezier(.45,0,.25,1);transform:translate(357.0px, 296.0px)">
