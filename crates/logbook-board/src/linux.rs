@@ -1,7 +1,7 @@
 //! Startup: styles, the daemon subscription, and file watches that restyle
 //! the drawer when the bar's stylesheet or Logbook's config changes.
 
-use crate::drawer::{Drawer, Msg};
+use crate::drawer::{Board, Msg};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use logbook_core::config::Config;
@@ -94,14 +94,6 @@ fn connection(tx: async_channel::Sender<Msg>) {
     }
 }
 
-/// Whether the drawer can be a layer surface: a Wayland display whose
-/// compositor speaks wlr-layer-shell. Asking a non-Wayland display trips a
-/// GTK assertion, so the backend is checked first.
-pub fn layer_shell() -> bool {
-    gdk::Display::default().is_some_and(|d| d.type_().name() == "GdkWaylandDisplay")
-        && gtk4_layer_shell::is_supported()
-}
-
 pub fn main() -> glib::ExitCode {
     if std::env::args().any(|a| a == "--version" || a == "-V") {
         println!("logbook-board {}", env!("CARGO_PKG_VERSION"));
@@ -128,7 +120,8 @@ pub fn main() -> glib::ExitCode {
         if built.replace(true) {
             return;
         }
-        if !layer_shell() {
+        let layer_shell = bar_anchor::drawer::layer_shell_available();
+        if !layer_shell {
             eprintln!("logbook-board: this compositor does not support wlr-layer-shell");
         }
         if let Some(display) = gdk::Display::default() {
@@ -152,7 +145,12 @@ pub fn main() -> glib::ExitCode {
             .inspect_err(|e| eprintln!("logbook-board: {e}"))
             .ok()
         };
-        let drawer = Drawer::new(app, tx.clone(), render.is_none() && layer_shell());
+        let drawer = Board::new(
+            app,
+            tx.clone(),
+            render.is_none() && layer_shell,
+            render.is_none(),
+        );
         for path in [
             logbook_core::waybar::style_path(),
             logbook_core::paths::style_file(),

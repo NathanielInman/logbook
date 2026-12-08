@@ -24,8 +24,9 @@ for whatever you change.
   watches on its state and history (`voxwatch.rs`) and the watch on the
   config (`cfgwatch.rs`), both Linux only, the
   transcribe worker (`transcribe.rs`), the CLI and the waybar line.
-- `logbook-board`: the GTK4 layer-shell drawer. `anim.rs` and `stage.rs`
-  came from Roundhouse's board by way of Tannoy.
+- `logbook-board`: the GTK4 layer-shell drawer. Its window, the panel's
+  placement and the open motion are bar-anchor's `drawer`, the same in every
+  drawer app; nothing in it is drawn scaled.
 
 ## Build and test
 

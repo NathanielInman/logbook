@@ -3,14 +3,11 @@
 //! recordings and transcripts on disk, and what voxtype kept of your
 //! dictation. Four tabs: Now, Recordings, Transcripts, Dictations.
 
-use crate::anim::{Motion, Spring};
 use crate::meter::Meter;
-use crate::stage::Stage;
-use bar_anchor::outside::Outside;
+use bar_anchor::drawer::{self as shell, Close, Opening, Options, ToggleAction};
 use bar_anchor::Anchor;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use gtk4_layer_shell::{Edge as LsEdge, Layer, LayerShell};
 use logbook_core::config::Config;
 use logbook_core::model::{
     Dictated, Dictation, Job, JobState, Kind, Lamp, Recording, Snapshot, Transcript,
@@ -176,14 +173,6 @@ fn live_sig(s: &Snapshot) -> String {
     )
 }
 
-fn find_monitor(name: &str) -> Option<gdk::Monitor> {
-    let display = gdk::Display::default()?;
-    let list = display.monitors();
-    (0..list.n_items())
-        .filter_map(|i| list.item(i).and_downcast::<gdk::Monitor>())
-        .find(|m| m.connector().is_some_and(|c| c == name))
-}
-
 fn set_state_class(w: &impl IsA<gtk::Widget>, state: &str) {
     for c in [
         "recording",
@@ -219,15 +208,11 @@ struct Clock {
     since: f64,
 }
 
-pub struct Drawer {
-    window: gtk::ApplicationWindow,
-    /// Closes the drawer on an outside press, which still lands. Only a
-    /// layer surface has one.
-    outside: Option<Rc<Outside>>,
+pub struct Board {
+    /// The window, the stage that places the panel, its open motion and the
+    /// click-outside watch.
+    shell: Rc<shell::Drawer>,
     panel: gtk::Box,
-    stage: Stage,
-    spring: Spring,
-    visible: Cell<bool>,
     snap: RefCell<Option<Snapshot>>,
     cfg: RefCell<Config>,
     /// The daemon's clock minus ours, so clocks match the bar's.
@@ -268,26 +253,16 @@ pub struct Drawer {
     tx: async_channel::Sender<Msg>,
 }
 
-impl Drawer {
-    pub fn new(app: &gtk::Application, tx: async_channel::Sender<Msg>, layer: bool) -> Rc<Drawer> {
+impl Board {
+    /// `layer` is false for a plain window (another backend, `--render`);
+    /// `--render` also leaves the other drawers alone (`join`).
+    pub fn new(
+        app: &gtk::Application,
+        tx: async_channel::Sender<Msg>,
+        layer: bool,
+        join: bool,
+    ) -> Rc<Board> {
         let (cfg, _) = Config::load();
-        let window = gtk::ApplicationWindow::new(app);
-        window.add_css_class("logbook");
-        window.set_decorated(false);
-        window.set_title(Some("Logbook"));
-        // Without layer-shell (another backend, `--render`) it is a plain
-        // window.
-        if layer {
-            window.init_layer_shell();
-            window.set_layer(Layer::Overlay);
-            window.set_namespace(Some("logbook"));
-            for e in [LsEdge::Top, LsEdge::Bottom, LsEdge::Left, LsEdge::Right] {
-                window.set_anchor(e, true);
-            }
-            window.set_exclusive_zone(0);
-        } else {
-            window.set_default_size(cfg.drawer.width as i32 + 80, 760);
-        }
 
         // ---- header
         let lamp = label("\u{25cf}", &["lamp", "off"]);
@@ -370,23 +345,23 @@ impl Drawer {
         panel.append(&pages);
         panel.append(&foot);
 
-        let spring = Spring::new(&panel, Motion::PANEL);
-        let stage = Stage::new(
-            &spring,
-            cfg.drawer.width,
-            cfg.drawer.max_height,
-            cfg.drawer.gap,
+        let shell = shell::Drawer::new(
+            app,
+            &panel,
+            Options {
+                layer,
+                plain_size: (cfg.drawer.width as i32 + 80, 760),
+                join_drawers: join,
+                width: cfg.drawer.width,
+                max_height: cfg.drawer.max_height,
+                gap: cfg.drawer.gap,
+                ..Options::new("logbook", "Logbook")
+            },
         );
-        window.set_child(Some(&stage));
-
-        let outside = layer.then(|| Outside::new(&window, "logbook"));
-        let d = Rc::new(Drawer {
-            window,
-            outside,
+        shell.window().add_css_class("logbook");
+        let d = Rc::new(Board {
+            shell,
             panel: panel.clone(),
-            stage,
-            spring,
-            visible: Cell::new(false),
             snap: RefCell::new(None),
             cfg: RefCell::new(cfg),
             skew: Cell::new(0.0),
@@ -421,31 +396,14 @@ impl Drawer {
     }
 
     fn connect(self: &Rc<Self>) {
-        {
-            let w = Rc::downgrade(self);
-            self.stage.connect_outside(move || {
-                if let Some(d) = w.upgrade() {
-                    d.hide();
-                }
-            });
-            if let Some(outside) = &self.outside {
-                let w = Rc::downgrade(self);
-                outside.connect(move || {
-                    if let Some(d) = w.upgrade() {
-                        d.hide();
-                    }
-                });
+        // A close from the shell itself (a click outside) is heard here, so
+        // the daemon learns of it.
+        let w = Rc::downgrade(self);
+        self.shell.on_close(move |_| {
+            if let Some(d) = w.upgrade() {
+                d.tell(Request::BoardVisible { visible: false });
             }
-            let w = Rc::downgrade(self);
-            self.stage.connect_placed(move |(x, y)| {
-                if let Some(d) = w.upgrade() {
-                    d.spring.set_origin(x, y);
-                    if let Some(o) = &d.outside {
-                        o.placed(d.stage.rect());
-                    }
-                }
-            });
-        }
+        });
         for (i, t) in self.tabs.iter().enumerate() {
             let w = Rc::downgrade(self);
             t.connect_toggled(move |t| {
@@ -475,7 +433,7 @@ impl Drawer {
                     d.held.set(None);
                 }
             });
-            self.window.add_controller(keys);
+            self.shell.window().add_controller(keys);
         }
     }
 
@@ -490,7 +448,7 @@ impl Drawer {
             let Some(d) = w.upgrade() else {
                 return glib::ControlFlow::Break;
             };
-            if !d.visible.get() {
+            if !d.shell.is_open() {
                 d.ticking.borrow_mut().take();
                 return glib::ControlFlow::Break;
             }
@@ -589,7 +547,7 @@ impl Drawer {
                 let Some(d) = w.upgrade() else {
                     return glib::ControlFlow::Break;
                 };
-                d.spring.settle();
+                d.shell.spring().settle();
                 let p = gtk::WidgetPaintable::new(Some(&d.panel));
                 let (pw, ph) = (d.panel.width() as f64, d.panel.height() as f64);
                 let snap = gtk::Snapshot::new();
@@ -599,7 +557,7 @@ impl Drawer {
                 let Some(node) = snap.to_node() else {
                     tries.set(tries.get() + 1);
                     if tries.get() < 15 {
-                        d.window.queue_draw();
+                        d.shell.window().queue_draw();
                         return glib::ControlFlow::Continue;
                     }
                     eprintln!("logbook-board: could not render the panel: nothing to draw");
@@ -639,15 +597,15 @@ impl Drawer {
 
     pub fn handle(self: &Rc<Self>, msg: Msg) {
         match msg {
-            Msg::OtherDrawerOpened => self.hide(),
+            Msg::OtherDrawerOpened => self.hide(Close::OtherDrawer),
             Msg::Event(Event::Snapshot { snapshot }) => {
                 self.skew.set(snapshot.now - logbook_core::now());
                 *self.snap.borrow_mut() = Some(*snapshot);
-                if !self.online.replace(true) && self.visible.get() {
+                if !self.online.replace(true) && self.shell.is_open() {
                     // A daemon that came back has not scanned for us yet.
                     self.tell(Request::BoardVisible { visible: true });
                 }
-                if self.visible.get() {
+                if self.shell.is_open() {
                     self.render();
                 }
             }
@@ -655,34 +613,32 @@ impl Drawer {
                 self.online.set(false);
                 // Nothing it said still holds: its recorders went with it.
                 *self.snap.borrow_mut() = None;
-                if self.visible.get() {
+                if self.shell.is_open() {
                     self.render();
                 }
             }
             Msg::Problem(e) => {
                 *self.failed.borrow_mut() = Some(e);
-                if self.visible.get() {
+                if self.shell.is_open() {
                     self.render();
                 }
             }
             Msg::Quit => self.app.quit(),
             Msg::Event(Event::Show { anchor }) => self.show(anchor),
-            Msg::Event(Event::Toggle { anchor }) => {
-                if self.visible.get() {
-                    self.hide();
-                } else if !self.swallow_toggle() {
-                    self.show(anchor);
-                }
-            }
-            Msg::Event(Event::Hide) => self.hide(),
+            Msg::Event(Event::Toggle { anchor }) => match self.shell.toggle(true) {
+                ToggleAction::Hide => self.hide(Close::Asked),
+                ToggleAction::Open | ToggleAction::Switch => self.show(anchor),
+                ToggleAction::Ignore => {}
+            },
+            Msg::Event(Event::Hide) => self.hide(Close::Asked),
             Msg::Restyle => {
                 crate::linux::apply_styles();
                 let (cfg, _) = Config::load();
-                self.stage
+                self.shell
                     .set_geometry(cfg.drawer.width, cfg.drawer.max_height, cfg.drawer.gap);
                 *self.cfg.borrow_mut() = cfg;
                 *self.sigs.borrow_mut() = Default::default();
-                if self.visible.get() {
+                if self.shell.is_open() {
                     self.render();
                 }
             }
@@ -692,7 +648,7 @@ impl Drawer {
     fn key(self: &Rc<Self>, key: gdk::Key) -> glib::Propagation {
         let snap = self.snap.borrow().clone();
         match key {
-            gdk::Key::Escape => self.hide(),
+            gdk::Key::Escape => self.hide(Close::Escape),
             gdk::Key::_1 | gdk::Key::KP_1 => self.select(0),
             gdk::Key::_2 | gdk::Key::KP_2 => self.select(1),
             gdk::Key::_3 | gdk::Key::KP_3 => self.select(2),
@@ -727,60 +683,28 @@ impl Drawer {
     }
 
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
-        if let Some(o) = &self.outside {
-            o.opened();
-        }
-        if let Some(name) = anchor.as_ref().and_then(|a| a.monitor.clone()) {
-            if let Some(m) = find_monitor(&name) {
-                self.window.set_monitor(Some(&m));
+        let opened = self.shell.open(anchor, |opening| {
+            if opening == Opening::Fresh {
+                self.held.set(None);
+                self.failed.borrow_mut().take();
+                self.select(0);
             }
-        }
-        self.stage.set_anchor(anchor);
-        let was_visible = self.visible.replace(true);
-        if !was_visible {
-            self.held.set(None);
-            self.failed.borrow_mut().take();
+            self.render();
+        });
+        if opened == Opening::Fresh {
             self.start_ticking();
-            bar_anchor::drawers::opened("logbook");
-            self.select(0);
-        }
-        self.render();
-        self.window.set_visible(true);
-        self.window.present();
-        if !was_visible {
-            self.spring.play_in(0);
             self.tell(Request::BoardVisible { visible: true });
         }
     }
 
-    /// Whether a toggle is the rest of the click on the bar icon that closed
-    /// the drawer.
-    fn swallow_toggle(&self) -> bool {
-        self.outside.as_ref().is_some_and(|o| o.swallow_toggle())
-    }
-
-    fn hide(self: &Rc<Self>) {
-        if !self.visible.replace(false) {
-            return;
-        }
-        if let Some(o) = &self.outside {
-            o.closing();
-        }
-        let w = Rc::downgrade(self);
-        self.spring.play_out(move || {
-            if let Some(d) = w.upgrade() {
-                if !d.visible.get() {
-                    d.window.set_visible(false);
-                }
-            }
-        });
-        self.tell(Request::BoardVisible { visible: false });
+    fn hide(self: &Rc<Self>, why: Close) {
+        self.shell.close(why);
     }
 
     /// slurp needs the screen: close first, then let `logbook start
     /// screen` ask for the region.
     fn record_screen(self: &Rc<Self>) {
-        self.hide();
+        self.hide(Close::Asked);
         glib::timeout_add_local_once(Duration::from_millis(350), || {
             // It says itself, in a notification, why it did not start.
             let _ = run(logbook_bin(), &["start", "screen"]);
@@ -788,7 +712,7 @@ impl Drawer {
     }
 
     fn dictate(self: &Rc<Self>) {
-        self.hide();
+        self.hide(Close::Asked);
         self.launch("voxtype", &["record", "toggle"]);
     }
 
@@ -817,7 +741,7 @@ impl Drawer {
         }
     }
 
-    fn bind(self: &Rc<Self>, b: &gtk::Button, f: impl Fn(&Rc<Drawer>) + 'static) {
+    fn bind(self: &Rc<Self>, b: &gtk::Button, f: impl Fn(&Rc<Board>) + 'static) {
         let w = Rc::downgrade(self);
         b.connect_clicked(move |_| {
             if let Some(d) = w.upgrade() {
@@ -1508,7 +1432,7 @@ impl Drawer {
             self.bind(&b, move |d| {
                 // The drawer holds the keyboard: close it, and let voxtype
                 // wait for focus to go back before it types.
-                d.hide();
+                d.hide(Close::Asked);
                 d.launch("voxtype", &["history", "paste", &id, "--delay-ms", "350"]);
             });
             row.append(&b);
@@ -1623,7 +1547,7 @@ impl Drawer {
             let b = button(SEARCH, "Search and correct", &["small"]);
             b.set_tooltip_text(Some("voxtype's history window"));
             self.bind(&b, |d| {
-                d.hide();
+                d.hide(Close::Asked);
                 d.launch("voxtype", &["history", "view"]);
             });
             btns.append(&b);
