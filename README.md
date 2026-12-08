@@ -107,7 +107,8 @@ screen, <kbd>Esc</kbd> closes.
 
 The drawer looks like the other drawers of the suite (bar-anchor's look):
 `~/.config/bar-anchor/style.css` restyles all of them, and
-`~/.config/logbook/style.css` this one.
+`~/.config/logbook/style.css` this one. Edits show at once, without a
+restart.
 
 `logbook status` and `logbook list` print the same in a terminal, and both
 take `--json`.

@@ -56,7 +56,7 @@ jobs:
       # points pkg-config at them for the rest of the job.
       - name: Linux libraries
         if: runner.os == 'Linux'
-        uses: NathanielInman/bar-anchor/.github/actions/gtk4-layer-shell@v0.4.0
+        uses: NathanielInman/bar-anchor/.github/actions/gtk4-layer-shell@v0.4.1
         with:
           packages: libpipewire-0.3-dev libspa-0.2-dev clang libclang-dev
       - name: Build

@@ -372,10 +372,11 @@ palette as `@ba_` color tokens and a base stylesheet for the panel, header,
 tabs, tiles, rows, buttons, notice and footer. Logbook's own stylesheet adds
 only its own widgets (the big clock, the level meter, the progress bar).
 `~/.config/bar-anchor/style.css` restyles every drawer, then
-`~/.config/logbook/style.css` this one; both are read when the drawer
-starts. `theme.font` sets the font family. The lamp's states take the
-palette's state classes: `stop` on air and dictating, `caution` saving and
-transcribing, `frost` while another app has the mic, `idle` off.
+`~/.config/logbook/style.css` this one; an edit to either shows in the
+open drawer at once. `theme.font` sets the font family. The lamp's
+states take the palette's state classes: `stop` on air and dictating,
+`caution` saving and transcribing, `frost` while another app has the mic,
+`idle` off.
 
 ## Paths
 
