@@ -500,11 +500,17 @@ recent = 30           # recordings and dictations listed
 
 | Key | Action |
 |---|---|
-| 1, 2, 3, 4, Tab | Now, Recordings, Transcripts, Dictations |
+| 1, 2, 3, 4 | Now, Recordings, Transcripts, Dictations |
+| Tab, Shift+Tab | the next and the previous tab |
 | r | start or stop a meeting |
 | m | mark |
 | s | start (via slurp) or stop a screen capture |
 | Esc, a click outside | close |
+
+The keys are bar-anchor's, the same in every drawer (`bar_anchor::keys`): they
+are taken before a button can, a letter never fires with Ctrl, Alt or Super
+held (Ctrl+R is not r), and holding a key acts once, so a held r does not
+start and stop a meeting, and a held Tab does not spin through the tabs.
 
 A click anywhere outside the panel, on any monitor, closes the drawer and
 still lands where it was aimed (`bar_anchor::outside`). The surface takes the

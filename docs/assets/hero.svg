@@ -424,7 +424,20 @@ text { white-space: pre; }
 <text x="47.0" y="403.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
 <text x="47.0" y="419.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
 <path d="M12,442.5 H428" stroke="#41464e"/>
-<text x="16.0" y="461.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="461.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="461.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="461.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="461.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="461.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="461.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="461.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="461.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="461.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="461.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k44;" opacity="0">
 <g transform="translate(639.2,127.0)">
@@ -533,7 +546,20 @@ text { white-space: pre; }
 <text x="47.0" y="418.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
 <text x="47.0" y="434.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
 <path d="M12,457.5 H428" stroke="#41464e"/>
-<text x="16.0" y="476.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="476.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="476.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="476.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="476.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="476.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="476.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="476.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="476.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="476.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="476.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k56;" opacity="0">
 <g transform="translate(639.2,127.0)">
@@ -642,7 +668,20 @@ text { white-space: pre; }
 <text x="47.0" y="418.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
 <text x="47.0" y="434.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
 <path d="M12,457.5 H428" stroke="#41464e"/>
-<text x="16.0" y="476.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="476.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="476.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="476.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="476.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="476.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="476.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="476.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="476.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="476.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="476.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="476.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k68;" opacity="1">
 <g transform="translate(639.2,103.0)">
@@ -752,7 +791,20 @@ text { white-space: pre; }
 <text x="47.0" y="442.0" font-size="13" fill="#c5c8c6" font-weight="700">Meeting · yesterday 14:30</text>
 <text x="47.0" y="458.0" font-size="11" fill="#9ea6b2">31 min · 2 marks · transcript ready</text>
 <path d="M12,481.5 H428" stroke="#41464e"/>
-<text x="16.0" y="500.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="500.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="500.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="500.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="500.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="500.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="500.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="500.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="500.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="500.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="500.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="500.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="500.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="500.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="500.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k80;" opacity="0">
 <g transform="translate(639.2,65.0)">
@@ -818,7 +870,20 @@ text { white-space: pre; }
 <text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
 <text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
 <path d="M12,519.5 H428" stroke="#41464e"/>
-<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="538.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="538.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="538.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="538.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="538.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="538.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="538.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="538.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="538.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="538.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k81;" opacity="0">
 <g transform="translate(639.2,65.0)">
@@ -884,7 +949,20 @@ text { white-space: pre; }
 <text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
 <text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
 <path d="M12,519.5 H428" stroke="#41464e"/>
-<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="538.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="538.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="538.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="538.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="538.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="538.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="538.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="538.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="538.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="538.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k82;" opacity="0">
 <g transform="translate(639.2,65.0)">
@@ -950,7 +1028,20 @@ text { white-space: pre; }
 <text x="47.0" y="480.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
 <text x="47.0" y="496.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
 <path d="M12,519.5 H428" stroke="#41464e"/>
-<text x="16.0" y="538.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="538.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="538.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="538.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="538.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="538.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="538.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="538.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="538.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="538.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="538.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="538.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 <g class="a" style="animation-name:k83;" opacity="0">
 <g transform="translate(639.2,142.0)">
@@ -1011,7 +1102,20 @@ text { white-space: pre; }
 <text x="47.0" y="403.0" font-size="13" fill="#c5c8c6" font-weight="700">Screen · today 09:15</text>
 <text x="47.0" y="419.0" font-size="11" fill="#9ea6b2">2:14 · recording-20261112-091532.mp4</text>
 <path d="M12,442.5 H428" stroke="#41464e"/>
-<text x="16.0" y="461.0" font-size="11" fill="#9ea6b2">1-4 tabs · r record meeting · m mark · s screen · Esc close</text>
+<text x="16.0" y="461.0" font-size="11" fill="#c5c8c6">1-4</text>
+<text x="42.4" y="461.0" font-size="11" fill="#9ea6b2">tabs</text>
+<text x="75.4" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="88.6" y="461.0" font-size="11" fill="#c5c8c6">r</text>
+<text x="101.8" y="461.0" font-size="11" fill="#9ea6b2">record meeting</text>
+<text x="200.8" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="214.0" y="461.0" font-size="11" fill="#c5c8c6">m</text>
+<text x="227.2" y="461.0" font-size="11" fill="#9ea6b2">mark</text>
+<text x="260.2" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="273.4" y="461.0" font-size="11" fill="#c5c8c6">s</text>
+<text x="286.6" y="461.0" font-size="11" fill="#9ea6b2">screen</text>
+<text x="332.8" y="461.0" font-size="11" fill="#9ea6b2">·</text>
+<text x="346.0" y="461.0" font-size="11" fill="#c5c8c6">Esc</text>
+<text x="372.4" y="461.0" font-size="11" fill="#9ea6b2">close</text>
 </g></g>
 </g>
 <circle class="a ripple" style="animation-name:k84,k85;transform-box:fill-box;transform-origin:center" cx="502.0" cy="338.0" r="18" fill="none" stroke="#88c0d0" stroke-width="2.5" opacity="0"/>

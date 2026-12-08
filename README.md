@@ -101,7 +101,7 @@ Transcribe. **Transcripts:** what's queued, what failed (with Retry) and
 every meeting's transcript. **Dictations:** what voxtype kept of your
 dictation, newest first, with Copy and Type it again (into the window you
 were in), Pause, and Search and correct, which opens voxtype's own history
-window. <kbd>1</kbd>-<kbd>4</kbd> switch tabs,
+window. <kbd>1</kbd>-<kbd>4</kbd> and <kbd>Tab</kbd> switch tabs,
 <kbd>r</kbd> records a meeting, <kbd>m</kbd> marks, <kbd>s</kbd> records the
 screen, <kbd>Esc</kbd> closes.
 

@@ -5,6 +5,8 @@
 
 use crate::meter::Meter;
 use bar_anchor::drawer::{self as shell, Close, Opening, Options, Presence, ToggleAction};
+use bar_anchor::keys::{self, Nav, NavKeys, Press};
+use bar_anchor::widgets::{clear, label, wrapped, Footer, Header, Notice, Status, Tabs, Tone};
 use bar_anchor::Anchor;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -56,15 +58,6 @@ const APP_CSS: &str = include_str!("style.css");
 
 const TABS: [&str; 4] = ["Now", "Recordings", "Transcripts", "Dictations"];
 
-fn label(text: &str, classes: &[&str]) -> gtk::Label {
-    let l = gtk::Label::new(Some(text));
-    l.set_xalign(0.0);
-    for c in classes {
-        l.add_css_class(c);
-    }
-    l
-}
-
 fn button(glyph: &str, text: &str, classes: &[&str]) -> gtk::Button {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     if !glyph.is_empty() {
@@ -109,12 +102,6 @@ fn card(classes: &[&str]) -> gtk::Box {
         b.add_css_class(c);
     }
     b
-}
-
-fn clear(b: &gtk::Box) {
-    while let Some(c) = b.first_child() {
-        b.remove(&c);
-    }
 }
 
 /// The `logbook` binary: next to the drawer, else on PATH.
@@ -178,22 +165,15 @@ fn live_sig(s: &Snapshot) -> String {
     )
 }
 
-/// The palette's state class for the lamp: on air and dictation are red,
-/// saving and transcribing amber, another app on the mic frost.
-fn lamp_class(lamp: Lamp) -> &'static str {
+/// The header's color for the lamp: on air and dictation are red, saving
+/// and transcribing amber, another app on the mic frost.
+fn lamp_status(lamp: Lamp) -> Status {
     match lamp {
-        Lamp::Recording | Lamp::Dictating => "stop",
-        Lamp::Processing | Lamp::Transcribing => "caution",
-        Lamp::Mic => "frost",
-        Lamp::Off => "idle",
+        Lamp::Recording | Lamp::Dictating => Status::Stop,
+        Lamp::Processing | Lamp::Transcribing => Status::Caution,
+        Lamp::Mic => Status::Frost,
+        Lamp::Off => Status::Idle,
     }
-}
-
-fn set_state_class(w: &impl IsA<gtk::Widget>, state: &str) {
-    for c in ["go", "caution", "stop", "frost", "violet", "idle"] {
-        w.remove_css_class(c);
-    }
-    w.add_css_class(state);
 }
 
 fn file_name(p: &str) -> String {
@@ -226,13 +206,10 @@ pub struct Board {
     /// The daemon's clock minus ours, so clocks match the bar's.
     skew: Cell<f64>,
 
-    lamp: gtk::Label,
-    sub: gtk::Label,
-    chip: gtk::Label,
-    notice: gtk::Label,
-    tabs: Vec<gtk::ToggleButton>,
+    header: Header,
+    notice: Notice,
+    tabs: Tabs<usize>,
     pages: gtk::Stack,
-    tab: Cell<usize>,
 
     live: gtk::Box,
     others: gtk::Box,
@@ -251,8 +228,6 @@ pub struct Board {
     /// What the user last asked for that did not work, until the drawer
     /// closes.
     failed: RefCell<Option<String>>,
-    /// The key held down, so its repeats do not start and stop recordings.
-    held: Cell<Option<gdk::Key>>,
     /// A screenshot is being taken: nothing moves.
     still: Cell<bool>,
     app: gtk::Application,
@@ -270,42 +245,14 @@ impl Board {
     ) -> Rc<Board> {
         let (cfg, _) = Config::load();
 
-        // ---- header
-        let lamp = label("\u{25cf}", &["lamp", "idle"]);
-        lamp.set_valign(gtk::Align::Center);
-        let brand = label("LOGBOOK", &["brand"]);
-        let sub = label("", &["sub"]);
-        sub.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        let who = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        who.append(&brand);
-        who.append(&sub);
-        who.set_hexpand(true);
-        let chip = label("off air", &["chip", "idle"]);
-        chip.set_valign(gtk::Align::Center);
-        let header = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        header.add_css_class("header");
-        header.append(&lamp);
-        header.append(&who);
-        header.append(&chip);
-
-        let notice = label("", &["notice", "error"]);
-        notice.set_wrap(true);
-        notice.set_visible(false);
-
-        // ---- tabs
-        let tabbar = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        tabbar.add_css_class("tabs");
-        let mut tabs: Vec<gtk::ToggleButton> = vec![];
-        for (i, name) in TABS.iter().enumerate() {
-            let t = gtk::ToggleButton::with_label(name);
-            t.set_focus_on_click(false);
-            if let Some(first) = tabs.first() {
-                t.set_group(Some(first));
-            }
-            t.set_active(i == 0);
-            tabbar.append(&t);
-            tabs.push(t);
-        }
+        let header = Header::new("LOGBOOK");
+        header.set_tone(Status::Idle, "off air");
+        let notice = Notice::new();
+        let items: Vec<(usize, &str)> = TABS.iter().copied().enumerate().collect();
+        // Natural widths, scrolling if they ever overflow: four even tabs
+        // would widen the panel past `drawer.width`.
+        let tabs = Tabs::new(&items, true);
+        tabs.select(0);
 
         // ---- pages
         let live = gtk::Box::new(gtk::Orientation::Vertical, 10);
@@ -339,18 +286,22 @@ impl Board {
         pages.add_named(&scroll(&transcripts), Some("2"));
         pages.add_named(&scroll(&dictations), Some("3"));
 
-        let foot = label(
-            "1-4 tabs \u{b7} r record meeting \u{b7} m mark \u{b7} s screen \u{b7} Esc close",
-            &["footer"],
-        );
+        let footer = Footer::new();
+        footer.set_hints(&[
+            ("1-4", "tabs"),
+            ("r", "record meeting"),
+            ("m", "mark"),
+            ("s", "screen"),
+            ("Esc", "close"),
+        ]);
 
         let panel = gtk::Box::new(gtk::Orientation::Vertical, 12);
         panel.add_css_class("panel");
-        panel.append(&header);
-        panel.append(&notice);
-        panel.append(&tabbar);
+        panel.append(&header.root);
+        panel.append(notice.widget());
+        panel.append(tabs.widget());
         panel.append(&pages);
-        panel.append(&foot);
+        panel.append(footer.widget());
 
         let shell = shell::Drawer::new(
             app,
@@ -377,13 +328,10 @@ impl Board {
             snap: RefCell::new(None),
             cfg: RefCell::new(cfg),
             skew: Cell::new(0.0),
-            lamp,
-            sub,
-            chip,
+            header,
             notice,
             tabs,
             pages,
-            tab: Cell::new(0),
             live,
             others,
             work,
@@ -397,7 +345,6 @@ impl Board {
             meter_path: RefCell::new(None),
             eta: RefCell::new(None),
             failed: RefCell::new(None),
-            held: Cell::new(None),
             still: Cell::new(false),
             app: app.clone(),
             tx,
@@ -417,7 +364,6 @@ impl Board {
         self.shell.on_close(move |_| {
             if let Some(d) = w.upgrade() {
                 d.failed.borrow_mut().take();
-                d.held.set(None);
             }
         });
         // Moves the clocks and the level meter between snapshots.
@@ -427,37 +373,19 @@ impl Board {
                 d.tick();
             }
         });
-        for (i, t) in self.tabs.iter().enumerate() {
-            let w = Rc::downgrade(self);
-            t.connect_toggled(move |t| {
-                if t.is_active() {
-                    if let Some(d) = w.upgrade() {
-                        d.select(i);
-                    }
-                }
-            });
-        }
-        {
-            let keys = gtk::EventControllerKey::new();
-            let w = Rc::downgrade(self);
-            keys.connect_key_pressed(move |_, key, _, _| {
-                let Some(d) = w.upgrade() else {
-                    return glib::Propagation::Proceed;
-                };
-                let repeat = d.held.replace(Some(key)) == Some(key);
-                if repeat && matches!(key, gdk::Key::r | gdk::Key::m | gdk::Key::s) {
-                    return glib::Propagation::Stop;
-                }
-                d.key(key)
-            });
-            let w = Rc::downgrade(self);
-            keys.connect_key_released(move |_, _, _, _| {
-                if let Some(d) = w.upgrade() {
-                    d.held.set(None);
-                }
-            });
-            self.shell.window().add_controller(keys);
-        }
+        let w = Rc::downgrade(self);
+        self.tabs.connect_selected(move |i| {
+            if let Some(d) = w.upgrade() {
+                d.select(i);
+            }
+        });
+        // The shared keyboard: Esc, Tab and 1-4 as in every drawer, and
+        // letters that never fire with a modifier held or on a key's repeat.
+        let w = Rc::downgrade(self);
+        keys::attach(self.shell.window(), move |p| match w.upgrade() {
+            Some(d) => d.key(p),
+            None => glib::Propagation::Proceed,
+        });
     }
 
     /// Asks the daemon for something, and shows why it did not work.
@@ -554,19 +482,7 @@ impl Board {
     }
 
     fn select(&self, i: usize) {
-        self.tab.set(i);
-        if let Some(t) = self.tabs.get(i) {
-            if !t.is_active() {
-                t.set_active(true);
-            }
-        }
-        for (n, t) in self.tabs.iter().enumerate() {
-            if n == i {
-                t.add_css_class("active");
-            } else {
-                t.remove_css_class("active");
-            }
-        }
+        self.tabs.select(i);
         self.pages.set_visible_child_name(&i.to_string());
     }
 
@@ -617,16 +533,30 @@ impl Board {
         }
     }
 
-    fn key(self: &Rc<Self>, key: gdk::Key) -> glib::Propagation {
+    fn key(self: &Rc<Self>, p: Press) -> glib::Propagation {
+        let nav = p.nav(NavKeys {
+            tabs: self.tabs.count(),
+            ..Default::default()
+        });
+        if let Some(nav) = nav {
+            let tab = match nav {
+                Nav::Close => {
+                    self.hide(Close::Escape);
+                    None
+                }
+                Nav::Tab(i) => self.tabs.nth(i),
+                Nav::NextTab => self.tabs.step(1),
+                Nav::PrevTab => self.tabs.step(-1),
+                // Nothing to step back from, and no filter.
+                Nav::Back | Nav::Filter => return glib::Propagation::Proceed,
+            };
+            if let Some(t) = tab {
+                self.select(t);
+            }
+            return glib::Propagation::Stop;
+        }
         let snap = self.snap.borrow().clone();
-        match key {
-            gdk::Key::Escape => self.hide(Close::Escape),
-            gdk::Key::_1 | gdk::Key::KP_1 => self.select(0),
-            gdk::Key::_2 | gdk::Key::KP_2 => self.select(1),
-            gdk::Key::_3 | gdk::Key::KP_3 => self.select(2),
-            gdk::Key::_4 | gdk::Key::KP_4 => self.select(3),
-            gdk::Key::Tab => self.select((self.tab.get() + 1) % TABS.len()),
-            gdk::Key::ISO_Left_Tab => self.select((self.tab.get() + TABS.len() - 1) % TABS.len()),
+        match p.key {
             gdk::Key::r => {
                 if snap.as_ref().is_some_and(|s| s.meeting.is_some()) {
                     self.ask(Request::Stop {
@@ -735,19 +665,19 @@ impl Board {
                     .map(|e| format!("Config problem, so it was not read: {e}"))
             })
             .or_else(|| s.problem.clone());
-        self.notice.set_label(said.as_deref().unwrap_or(""));
-        self.notice.set_visible(said.is_some());
-        let state = lamp_class(s.lamp);
-        set_state_class(&self.lamp, state);
-        set_state_class(&self.chip, state);
-        self.chip.set_label(match s.lamp {
-            Lamp::Recording => "on air",
-            Lamp::Dictating => "listening",
-            Lamp::Processing => "saving",
-            Lamp::Transcribing => "transcribing",
-            Lamp::Mic => "mic in use",
-            Lamp::Off => "off air",
-        });
+        self.notice
+            .set_standing(said.as_deref().map(|t| (t, Tone::Error)));
+        self.header.set_tone(
+            lamp_status(s.lamp),
+            match s.lamp {
+                Lamp::Recording => "on air",
+                Lamp::Dictating => "listening",
+                Lamp::Processing => "saving",
+                Lamp::Transcribing => "transcribing",
+                Lamp::Mic => "mic in use",
+                Lamp::Off => "off air",
+            },
+        );
         let t = self.now();
         let today = s
             .recordings
@@ -755,7 +685,7 @@ impl Board {
             .filter(|r| when(r.started, t).starts_with("today"))
             .count() as u32;
         let cfg = self.cfg.borrow().clone();
-        self.sub.set_label(&format!(
+        self.header.set_sub(&format!(
             "{} today \u{b7} {}",
             plural(today, "recording"),
             logbook_core::paths::tilde(&cfg.meeting_dir())
@@ -776,11 +706,9 @@ impl Board {
 
     /// No daemon: nothing records, and nothing here is known.
     fn render_offline(self: &Rc<Self>) {
-        self.sub.set_label("waiting for the daemon");
-        set_state_class(&self.lamp, "idle");
-        set_state_class(&self.chip, "idle");
-        self.chip.set_label("offline");
-        self.notice.set_visible(false);
+        self.header.set_sub("waiting for the daemon");
+        self.header.set_tone(Status::Idle, "offline");
+        self.notice.set_standing(None);
         // Every part is built again from the next snapshot.
         *self.sigs.borrow_mut() = Default::default();
         self.clocks.borrow_mut().clear();
@@ -799,11 +727,8 @@ impl Board {
         }
         let c = card(&["live"]);
         c.append(&lab_row("Offline", ""));
-        let t = label(
-            "The Logbook daemon is not running, so nothing is being recorded and who has the mic is unknown.",
-            &[],
-        );
-        t.set_wrap(true);
+        let t = wrapped(
+            "The Logbook daemon is not running, so nothing is being recorded and who has the mic is unknown.", &[], None);
         c.append(&t);
         self.live.append(&c);
         self.tick();
@@ -955,8 +880,7 @@ impl Board {
             } else {
                 "Logbook is not recording. (PipeWire is not answering, so other apps are unknown.)"
             };
-            let t = label(text, &[]);
-            t.set_wrap(true);
+            let t = wrapped(text, &[], None);
             c.append(&t);
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             btns.add_css_class("actions");
@@ -1206,11 +1130,8 @@ impl Board {
         clear(&self.recordings);
         if s.recordings.is_empty() {
             let c = card(&[]);
-            let t = label(
-                "No recordings yet. Meetings land in their own folder with 15 minute chunks; screen captures land beside your videos.",
-                &[],
-            );
-            t.set_wrap(true);
+            let t = wrapped(
+                "No recordings yet. Meetings land in their own folder with 15 minute chunks; screen captures land beside your videos.", &[], None);
             c.append(&t);
             self.recordings.append(&c);
             return;
@@ -1297,9 +1218,11 @@ impl Board {
                     &format!("Meeting \u{b7} {}", file_name(&j.dir)),
                     &["title"],
                 ));
-                let e = label(j.error.as_deref().unwrap_or("failed"), &["dim", "small"]);
-                e.set_wrap(true);
-                e.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+                let e = wrapped(
+                    j.error.as_deref().unwrap_or("failed"),
+                    &["dim", "small"],
+                    None,
+                );
                 text.append(&e);
                 row.append(&text);
                 let b = button(RETRY, "Retry", &["flat-chip"]);
@@ -1337,11 +1260,8 @@ impl Board {
         }
         if self.transcripts.first_child().is_none() {
             let c = card(&[]);
-            let t = label(
-                "No meetings yet. When a meeting stops, its transcript is queued and shows up here.",
-                &[],
-            );
-            t.set_wrap(true);
+            let t = wrapped(
+                "No meetings yet. When a meeting stops, its transcript is queued and shows up here.", &[], None);
             c.append(&t);
             self.transcripts.append(&c);
         }
@@ -1361,11 +1281,7 @@ impl Board {
         let said = if e.text.is_empty() {
             label("nothing heard", &["dim"])
         } else {
-            let l = label(&e.text, &["title"]);
-            l.set_wrap(true);
-            l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-            l.set_lines(2);
-            l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            let l = wrapped(&e.text, &["title"], Some(2));
             l.set_tooltip_text(Some(&e.text));
             l
         };
@@ -1433,11 +1349,11 @@ impl Board {
 
         if !h.known {
             let c = card(&[]);
-            let l = label(
+            let l = wrapped(
                 "voxtype is not answering. Dictation history needs voxtype 1.3 or newer.",
                 &[],
+                None,
             );
-            l.set_wrap(true);
             c.append(&l);
             self.dictations.append(&c);
             return;
@@ -1453,7 +1369,7 @@ impl Board {
                 "Dictation history",
                 if h.enabled { "paused" } else { "off" },
             ));
-            let l = label(
+            let l = wrapped(
                 &if h.enabled {
                     "Paused: nothing you dictate is kept until you resume.".to_string()
                 } else {
@@ -1462,8 +1378,8 @@ impl Board {
                     )
                 },
                 &[],
+                None,
             );
-            l.set_wrap(true);
             c.append(&l);
             let btns = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             btns.add_css_class("actions");
@@ -1484,13 +1400,10 @@ impl Board {
         if h.entries.is_empty() {
             if h.keeping() {
                 let c = card(&[]);
-                let l = label(
+                let l = wrapped(
                     &format!(
                         "Nothing dictated yet. Each dictation lands here as voxtype types it, {kept}."
-                    ),
-                    &[],
-                );
-                l.set_wrap(true);
+                    ), &[], None);
                 c.append(&l);
                 self.dictations.append(&c);
             }

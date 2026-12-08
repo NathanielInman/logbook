@@ -402,7 +402,16 @@ def _draw(pen, s, clock=None):
     # ---- the footer: a rule, then the keys
     y += 12
     pen.add(f'<path d="M{P},{y + .5} H{DRAWER_W - P}" stroke="{LB["border"]}"/>')
-    pen.text(P + 4, y + 19, "1-4 tabs · r record meeting · m mark · s screen · Esc close", 11, LB["dim"])
+    x = P + 4
+    for i, (key, what) in enumerate([("1-4", "tabs"), ("r", "record meeting"), ("m", "mark"),
+                                     ("s", "screen"), ("Esc", "close")]):
+        if i:  # " · ", the spaces as advances: SVG drops a text's edge spaces
+            pen.text(x + _cw(11), y + 19, "·", 11, LB["dim"])
+            x += 3 * _cw(11)
+        pen.text(x, y + 19, key, 11, LB["fg"])
+        x += (len(key) + 1) * _cw(11)
+        pen.text(x, y + 19, what, 11, LB["dim"])
+        x += len(what) * _cw(11)
     return y + 28, spots
 
 
