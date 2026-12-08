@@ -187,11 +187,18 @@ fn say(req: Request) -> Result<i32> {
     Ok(0)
 }
 
-fn unit_file() -> std::path::PathBuf {
-    std::env::var_os("XDG_CONFIG_HOME")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| paths::home().join(".config"))
-        .join("systemd/user/logbook.service")
+/// The user service `logbook setup --systemd` installs.
+const SERVICE: &str = "logbook.service";
+
+/// Whether the user service is installed.
+#[cfg(target_os = "linux")]
+fn service_installed() -> bool {
+    bar_anchor::setup::installed(SERVICE).is_some()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn service_installed() -> bool {
+    false
 }
 
 /// Starts the daemon when it is not running, through systemd when the user
@@ -200,9 +207,9 @@ fn ensure_daemon() -> Result<()> {
     if logbook_core::transport::daemon_alive() {
         return Ok(());
     }
-    if LINUX && unit_file().exists() {
+    if LINUX && service_installed() {
         let _ = std::process::Command::new("systemctl")
-            .args(["--user", "start", "--no-block", "logbook.service"])
+            .args(["--user", "start", "--no-block", SERVICE])
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -908,25 +915,27 @@ fn linux_desktop() {
     }
 }
 
+/// The daemon's user service, written by bar-anchor's `setup` like every
+/// drawer app's.
 #[cfg(target_os = "linux")]
-const UNIT: &str = "\
-[Unit]
-Description=Logbook: the On Air lamp's daemon (recorders, mic watch, transcripts)
-PartOf=graphical-session.target
-After=graphical-session.target pipewire.service
-
-[Service]
-ExecStart={exe} daemon
-# The daemon stops its recorders on SIGTERM and gives back do not disturb;
-# only after that may systemd kill what is left.
-KillMode=mixed
-TimeoutStopSec=20
-Restart=on-failure
-RestartSec=2
-
-[Install]
-WantedBy=graphical-session.target
-";
+fn service(exe: &Path) -> bar_anchor::setup::Unit {
+    use bar_anchor::setup::{self, KillMode, Unit};
+    Unit {
+        after: vec![setup::SESSION.into(), "pipewire.service".into()],
+        kill_note: Some(
+            "The daemon stops its recorders on SIGTERM and gives back do not disturb;\n\
+             only after that may systemd kill what is left."
+                .into(),
+        ),
+        kill_mode: Some(KillMode::Mixed),
+        timeout_stop_sec: Some(20),
+        ..Unit::new(
+            SERVICE,
+            "Logbook: the On Air lamp's daemon (recorders, mic watch, transcripts)",
+            setup::command(exe, &["daemon"]),
+        )
+    }
+}
 
 fn setup(systemd: bool) -> Result<i32> {
     if systemd && !LINUX {
@@ -954,32 +963,23 @@ fn setup(systemd: bool) -> Result<i32> {
     }
     #[cfg(target_os = "linux")]
     if systemd {
-        let unit = unit_file();
-        if let Some(d) = unit.parent() {
-            std::fs::create_dir_all(d)?;
+        use bar_anchor::setup::{self, Start};
+        // Written, and systemd reloaded; enabled below.
+        for f in setup::install(&[service(&exe)], Start::No)? {
+            println!("wrote {}", paths::tilde(&f));
         }
-        std::fs::write(&unit, UNIT.replace("{exe}", &exe_s))?;
-        println!("wrote {}", paths::tilde(&unit));
-        let ok = std::process::Command::new("systemctl")
-            .args(["--user", "daemon-reload"])
-            .status()
-            .is_ok_and(|s| s.success());
-        if ok {
-            // A daemon the bar started holds the lock; let systemd take over.
-            if logbook_core::transport::daemon_alive()
-                && snapshot().is_some_and(|s| s.meeting.is_none() && s.screen.is_none())
-            {
-                if let Some(pid) = daemon_pid() {
-                    unsafe {
-                        libc::kill(pid, libc::SIGTERM);
-                    }
-                    std::thread::sleep(Duration::from_millis(500));
+        // A daemon the bar started holds the lock; let systemd take over.
+        if logbook_core::transport::daemon_alive()
+            && snapshot().is_some_and(|s| s.meeting.is_none() && s.screen.is_none())
+        {
+            if let Some(pid) = daemon_pid() {
+                unsafe {
+                    libc::kill(pid, libc::SIGTERM);
                 }
+                std::thread::sleep(Duration::from_millis(500));
             }
-            let _ = std::process::Command::new("systemctl")
-                .args(["--user", "enable", "--now", "logbook.service"])
-                .status();
         }
+        let _ = setup::systemctl(&["enable", "--now", SERVICE]);
     }
     Ok(0)
 }
@@ -1006,6 +1006,33 @@ fn daemon_pid() -> Option<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The unit `logbook setup --systemd` wrote before bar-anchor's `setup`
+    /// did; an installed one must not change.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_service_is_the_same_file() {
+        let before = "\
+[Unit]
+Description=Logbook: the On Air lamp's daemon (recorders, mic watch, transcripts)
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service
+
+[Service]
+ExecStart=/home/u/.local/bin/logbook daemon
+# The daemon stops its recorders on SIGTERM and gives back do not disturb;
+# only after that may systemd kill what is left.
+KillMode=mixed
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
+";
+        let unit = service(Path::new("/home/u/.local/bin/logbook"));
+        assert_eq!(bar_anchor::setup::render(&unit), before);
+    }
 
     fn args(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
